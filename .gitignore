@@ -1,0 +1,5 @@
+data/*.csv
+.RData
+.Rhistory
+.Rproj.user/
+.superpowers/
