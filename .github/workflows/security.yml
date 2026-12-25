@@ -26,4 +26,4 @@ jobs:
         run: docker run --rm -v "${PWD}:/repo:ro" ghcr.io/zizmorcore/zizmor:1.33.1 --offline /repo
       - name: Risky code patterns (semgrep)
         if: ${{ !cancelled() }}
-        run: docker run --rm -v "${PWD}:/src:ro" semgrep/semgrep semgrep scan --config p/default --error --metrics=off
+        run: docker run --rm -v "${PWD}:/src:ro" semgrep/semgrep:1.189.0 semgrep scan --config p/default --error --metrics=off
