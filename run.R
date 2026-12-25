@@ -40,3 +40,28 @@ half_a$fold <- sample(rep(1:5, length.out = nrow(half_a)))
 jumps <- find_jumps(half_a)
 save_table(data.frame(variable = names(jumps), jump_at = jumps), "jumps.csv")
 message("Jumps found at: ", paste(names(jumps), jumps, collapse = ", "))
+
+# 3. Correct the model.
+half_a <- add_jumps(half_a, jumps)
+half_b <- add_jumps(half_b, jumps)
+interactions <- choose_interactions(half_a)
+save_table(rbind(data.frame(term = "none", rmse = cv_rmse(jump_formula(), half_a)), interactions),
+           "interactions.csv")
+effects <- robust_table(lm(jump_formula(), half_b))
+save_table(effects, "effects.csv")
+save_table(within_hour_traffic(half_b), "within_hour_traffic.csv")
+message("Interactions kept: ", paste(interactions$term, collapse = ", "))
+
+# 4. Compare every model on the same held-out orders.
+train <- add_jumps(train, jumps)
+test <- add_jumps(test, jumps)
+forest <- ranger::ranger(baseline_formula(), train, num.trees = 500, seed = 66806)
+predictions <- list(
+  "Original model" = predict(baseline, test),
+  "With jumps" = predict(lm(jump_formula(), train), test),
+  "With jumps and interactions" = predict(lm(jump_formula(interactions$term), train), test),
+  "Random forest (yardstick)" = predict(forest, test)$predictions
+)
+scores <- data.frame(model = names(predictions),
+                     t(vapply(predictions, function(p) score(test$minutes, p), numeric(3))))
+save_table(scores, "scores.csv")

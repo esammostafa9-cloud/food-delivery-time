@@ -79,3 +79,63 @@ cv_rmse <- function(formula, d) {
   }
   sqrt(mean((d$minutes - predicted)^2, na.rm = TRUE))
 }
+
+jump_formula <- function(interactions = character()) {
+  reformulate(c("far", "older", "low_rating", "condition_f", "extra_f", "traffic", "vehicle",
+                "weather", "festival", "city", "time_of_day", "pickup_delay", interactions),
+              response = "minutes")
+}
+
+# Add the most useful pair, one at a time, until the best one left cuts the error by under 1%.
+choose_interactions <- function(d, min_gain = 0.01) {
+  pairs <- combn(c("far", "traffic", "weather", "condition_f", "extra_f", "festival",
+                   "older", "low_rating"), 2, paste, collapse = ":")
+  chosen <- data.frame(term = character(), rmse = numeric())
+  best <- cv_rmse(jump_formula(), d)
+  # Windows cannot fork, so it tries the pairs one after another.
+  cores <- if (.Platform$OS.type == "windows") 1 else min(4, parallel::detectCores())
+  repeat {
+    left <- setdiff(pairs, chosen$term)
+    if (!length(left)) break
+    errors <- unlist(parallel::mclapply(left, function(p) {
+      cv_rmse(jump_formula(c(chosen$term, p)), d)
+    }, mc.cores = cores))
+    if (min(errors) > best * (1 - min_gain)) break
+    best <- min(errors)
+    chosen[nrow(chosen) + 1, ] <- list(left[which.min(errors)], best)
+  }
+  chosen
+}
+
+# Estimates with 95% intervals that stay valid when the spread of the errors varies.
+robust_table <- function(model) {
+  estimate <- coef(model)
+  se <- sqrt(diag(sandwich::vcovHC(model, type = "HC3")))
+  margin <- qt(0.975, df.residual(model)) * se
+  data.frame(term = names(estimate), estimate = unname(estimate),
+             low = unname(estimate - margin), high = unname(estimate + margin))
+}
+
+# Traffic mostly follows the clock. Hours that contain two traffic levels allow a fair
+# comparison, because time of day is the same on both sides.
+within_hour_traffic <- function(d) {
+  rows <- lapply(sort(unique(d$hour)), function(h) {
+    here <- d[d$hour == h, ]
+    levels_here <- intersect(c("Low", "Medium", "High", "Jam"), unique(as.character(here$traffic)))
+    if (length(levels_here) < 2) return(NULL)
+    here$traffic <- factor(here$traffic, levels_here)
+    terms <- setdiff(all.vars(jump_formula()), c("minutes", "time_of_day"))
+    varies <- vapply(here[terms], function(x) length(unique(x)) > 1, logical(1))
+    model <- lm(reformulate(terms[varies], "minutes"), here)
+    # An order that is the only one of its kind fits itself perfectly. It tells us nothing
+    # about traffic and makes the HC3 error undefined, so refit without it.
+    alone <- hatvalues(model) > 1 - 1e-8
+    if (any(alone)) model <- lm(formula(model), droplevels(here[!alone, ]))
+    effects <- robust_table(model)
+    effects <- effects[startsWith(effects$term, "traffic"), ]
+    data.frame(hour = h,
+               contrast = paste(sub("^traffic", "", effects$term), "vs", levels_here[1]),
+               effects[c("estimate", "low", "high")])
+  })
+  do.call(rbind, rows)
+}
