@@ -60,10 +60,11 @@ train <- add_jumps(train, jumps)
 test <- add_jumps(test, jumps)
 forest <- ranger::ranger(baseline_formula(), train, num.trees = 500, seed = 66806,
                          num.threads = min(4, parallel::detectCores()))
+corrected <- lm(jump_formula(interactions$term), train)
 predictions <- list(
   "Original model" = predict(baseline, test),
   "With jumps" = predict(lm(jump_formula(), train), test),
-  "With jumps and interactions" = predict(lm(jump_formula(interactions$term), train), test),
+  "With jumps and interactions" = predict(corrected, test),
   "Random forest (yardstick)" = predict(forest, test)$predictions
 )
 scores <- data.frame(model = names(predictions),
@@ -94,7 +95,10 @@ save_table(robust_table(baseline), "original_effects.csv")
 slopes <- robust_table(lm(jump_formula(c(interactions$term, "km", "age", "rating")), half_b))
 save_table(slopes[slopes$term %in% c("km", "age", "rating"), ], "leftover_slopes.csv")
 
-# 6. Draw the charts and render the report.
+# 6. Write the demo's data, draw the charts and render the report.
+dir.create("docs/demo", showWarnings = FALSE, recursive = TRUE)
+write_demo("docs/demo/data.js", test, baseline, corrected, jumps,
+           c(original = scores$mae[1], corrected = scores$mae[3]))
 dir.create("figures", showWarnings = FALSE)
 save_chart <- function(plot, name, height = 4.5) {
   ggsave(file.path("figures", name), plot, width = 8, height = height, dpi = 160)

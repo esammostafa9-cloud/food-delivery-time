@@ -24,3 +24,5 @@ jobs:
       # No network and a read-only copy: the tests can't depend on either.
       - name: Test
         run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time Rscript tests/testthat.R
+      - name: Test the demo page
+        run: node --test "tests/*.test.mjs"
