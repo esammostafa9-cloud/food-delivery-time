@@ -54,7 +54,8 @@ message("Interactions kept: ", paste(interactions$term, collapse = ", "))
 # 4. Compare every model on the same held-out orders.
 train <- add_jumps(train, jumps)
 test <- add_jumps(test, jumps)
-forest <- ranger::ranger(baseline_formula(), train, num.trees = 500, seed = 66806)
+forest <- ranger::ranger(baseline_formula(), train, num.trees = 500, seed = 66806,
+                         num.threads = min(4, parallel::detectCores()))
 predictions <- list(
   "Original model" = predict(baseline, test),
   "With jumps" = predict(lm(jump_formula(), train), test),
@@ -81,3 +82,23 @@ save_table(data.frame(
   variable = names(jumps), jump_at = jumps,
   without_filled_rows = find_jumps(half_a[rownames(half_a) %in% no_gaps, ])
 ), "jumps.csv")
+
+# What the original model claimed, and what is left of its slopes once the jumps are in.
+save_table(robust_table(baseline), "original_effects.csv")
+slopes <- robust_table(lm(update(jump_formula(), . ~ . + km + age + rating), half_b))
+save_table(slopes[slopes$term %in% c("km", "age", "rating"), ], "leftover_slopes.csv")
+
+# 6. Draw the charts and render the report.
+dir.create("figures", showWarnings = FALSE)
+save_chart <- function(plot, name, height = 4.5) {
+  ggsave(file.path("figures", name), plot, width = 8, height = height, dpi = 160)
+}
+save_chart(plot_age_jump(train, baseline), "age_jump.png")
+save_chart(plot_scores(scores), "scores.png", 3.2)
+save_chart(plot_offsets(raw), "offsets.png", 6)
+save_chart(plot_effects(effects), "effects.png", 5.5)
+if (file.exists("report/index.qmd") && nzchar(Sys.which("quarto"))) {
+  status <- system2("quarto", c("render", "report/index.qmd", "--output-dir", "../docs", "--quiet"))
+  if (status != 0) stop("The report did not render.", call. = FALSE)
+}
+message("Done. See results/, figures/ and docs/index.html.")
