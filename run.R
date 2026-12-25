@@ -85,6 +85,9 @@ save_table(data.frame(
 ), "sensitivity.csv")
 save_table(data.frame(
   variable = names(jumps), jump_at = jumps,
+  # The step could be anywhere between these two values, because no order lies between them.
+  last_before = vapply(names(jumps), function(v) max(orders[[v]][!at_least(orders[[v]], jumps[[v]])]), 0),
+  first_after = vapply(names(jumps), function(v) min(orders[[v]][at_least(orders[[v]], jumps[[v]])]), 0),
   without_filled_rows = find_jumps(half_a[rownames(half_a) %in% no_gaps, ])
 ), "jumps.csv")
 
@@ -94,6 +97,11 @@ save_table(robust_table(baseline), "original_effects.csv")
 # costs far more, and without the interactions that would pass for a slope in the rating.
 slopes <- robust_table(lm(jump_formula(c(interactions$term, "km", "age", "rating")), half_b))
 save_table(slopes[slopes$term %in% c("km", "age", "rating"), ], "leftover_slopes.csv")
+
+# The rating has more shape than one step: the lowest ratings are slower still.
+half_b$below_4 <- !at_least(half_b$rating, 4)
+lowest <- robust_table(lm(update(jump_formula(interactions$term), . ~ . + below_4), half_b))
+save_table(lowest[lowest$term == "below_4TRUE", ], "lowest_ratings.csv")
 
 # 6. Write the demo's data, draw the charts and render the report.
 dir.create("docs/demo", showWarnings = FALSE, recursive = TRUE)

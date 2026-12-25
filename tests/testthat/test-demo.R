@@ -5,7 +5,7 @@ original <- lm(baseline_formula(), d)
 corrected <- lm(jump_formula("weather:older"), d)
 
 test_that("profiles average the same orders for the data and both models", {
-  p <- demo_profile(d, "age", original, corrected, smallest = 1)
+  p <- demo_profile(d, "age", 30, original, corrected, smallest = 1)
   at_25 <- d$age == 25
   row <- p[p$weather == "All" & p$x == 25, ]
   expect_equal(row$n, sum(at_25))
@@ -15,9 +15,21 @@ test_that("profiles average the same orders for the data and both models", {
   expect_setequal(p$weather, c("All", levels(d$weather)))
 })
 
-test_that("averages of only a few orders are left out", {
-  p <- demo_profile(d, "age", original, corrected, smallest = 20)
+test_that("small groups are pooled, so no order is lost and none crosses the step", {
+  x <- rep(1:6, c(30, 5, 5, 30, 3, 40))
+  expect_equal(as.vector(table(pool_small(x, cut = 4, smallest = 20))), c(40, 30, 43))
+  expect_equal(unique(pool_small(c(1, 1, 5, 5), cut = 4, smallest = 20)), c(1, 5))
+  p <- demo_profile(d, "rating", 4.5, original, corrected, smallest = 20)
   expect_true(all(p$n >= 20))
+  expect_equal(sum(p$n[p$weather == "All"]), nrow(d))
+})
+
+test_that("the gaps come straight from the orders", {
+  gaps <- demo_gaps(d)
+  fog <- d[d$weather == "Fog", ]
+  expect_equal(gaps$gap[gaps$variable == "rating" & gaps$weather == "Fog"],
+               mean(fog$minutes[fog$low_rating]) - mean(fog$minutes[!fog$low_rating]))
+  expect_equal(nrow(gaps), 3 * (1 + nlevels(d$weather)))
 })
 
 test_that("the demo file holds both models and made-up orders to check them with", {

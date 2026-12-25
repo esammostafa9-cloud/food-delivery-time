@@ -22,7 +22,9 @@ slopes <- read("leftover_slopes.csv"); scores <- read("scores.csv")
 jumps <- read("jumps.csv"); jump <- setNames(jumps$jump_at, jumps$variable)
 kept <- read("interactions.csv"); fit <- read("lack_of_fit.csv")
 hours <- read("within_hour_traffic.csv"); audit <- read("audit.csv")
+lowest <- read("lowest_ratings.csv")
 by_weather <- read("effects_by_weather.csv"); spread <- read("assumptions.csv")
+repeats <- read("stability.csv")
 dropped <- read("dropped_rows.csv"); steady <- read("sensitivity.csv")
 
 pick <- function(table, term, column = "estimate") table[[column]][match(term, table$term)]
@@ -74,7 +76,7 @@ stopifnot(all(fit$p < 0.001))
 
 ## The fix
 
-I split the training orders in half. On the first half, a search looked for the single best step in distance, age and rating. It landed on `r jump[["km"]]` km, age `r jump[["age"]]` and a rating of `r jump[["rating"]]`. The second half, which the search never saw, gave the estimates and intervals below. Finding a step and measuring it on the same orders would make the intervals too narrow. These numbers come from the model with steps and no interactions, so each one is an average over all kinds of weather.
+I split the training orders in half. On the first half, a search looked for the single best step in distance, age and rating. It landed on `r jump[["km"]]` km, age `r jump[["age"]]` and a rating of `r jump[["rating"]]`. The second half, which the search never saw, gave the estimates and intervals below. Finding a step and measuring it on the same orders would make the intervals too narrow. No order lies between `r f1(jumps$last_before[jumps$variable == "km"])` and `r f1(jumps$first_after[jumps$variable == "km"])` km, so the distance step could be anywhere in that gap. The numbers below come from the model with steps and no interactions, so each one is an average over all kinds of weather.
 
 ![Extra minutes for each condition](../figures/effects.png){fig-alt="Estimated extra minutes with 95 percent intervals. Three extra orders add the most, about 9.5 minutes. Scooters and electric scooters are close to zero compared with motorcycles."}
 
@@ -119,6 +121,27 @@ knitr::kable(data.frame(Model = scores$model, `R²` = f3(scores$r2), RMSE = f2(s
 
 The random forest [3] is there to show how much is left. It beats my model, so some structure is still missing from it. I stopped where I did because a table of effects is easier to question than a forest.
 
+You can [try both models yourself](demo/index.html) on a small interactive page.
+
+## Is it a lucky split?
+
+All of this rests on one random split of the orders. So I repeated the whole procedure on `r nrow(repeats)` others: search for the steps and interactions again, refit, and score on that split's held-out orders.
+
+```{r}
+stopifnot(repeats$km == jump[["km"]], repeats$age == jump[["age"]], repeats$rating == jump[["rating"]])
+stopifnot(all(sapply(setdiff(kept$term, "none"), grepl, x = repeats$interactions, fixed = TRUE)))
+span <- function(x, f) sprintf("%s to %s", f(min(x)), f(max(x)))
+knitr::kable(data.frame(Model = c("Original model", "With jumps", "With jumps and interactions"),
+                        `R², lowest to highest` = c(span(repeats$r2_original, f3), span(repeats$r2_steps, f3),
+                                                    span(repeats$r2_full, f3)),
+                        `MAE, lowest to highest` = c(span(repeats$mae_original, f2), span(repeats$mae_steps, f2),
+                                                     span(repeats$mae_full, f2)), check.names = FALSE),
+             align = "lrr")
+extra <- sum(lengths(strsplit(repeats$interactions, " + ", fixed = TRUE)) > 4)
+```
+
+Every repeat found the same three steps and kept the same four interactions; `r extra` also kept a fifth, between traffic and vehicle condition. The ranges don't overlap. The splits share most of their orders, so this shows the result doesn't hang on one draw. It can't show that it would hold in other data. The search also looks for exactly one step per variable, so the repeats confirm where the steps are, not that there is only one.
+
 ## Conclusions that changed
 
 ```{r}
@@ -144,7 +167,7 @@ clock <- effects[startsWith(effects$term, "time_of_day"), ]
 stopifnot(all(clock$low < 0 & clock$high > 0))
 ```
 
-The step sizes are averages over all kinds of weather. The slopes left over were measured with the weather interactions in the model.
+The step sizes are averages over all kinds of weather. The slopes left over were measured with the weather interactions in the model. The rating has a little more shape than one step: couriers rated below 4.0 are slower still, by `r f1(lowest$estimate)` minutes (95% interval `r f1(lowest$low)` to `r f1(lowest$high)`). I left that out of the model because it hardly changes its accuracy.
 
 Festivals and traffic hold up. Festival days go with deliveries about `r f1(pick(effects, "festivalYes"))` minutes longer. Heavier traffic goes with slower deliveries in every kind of weather except sunny, where a jam makes no clear difference.
 

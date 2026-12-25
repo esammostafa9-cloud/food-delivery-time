@@ -19,7 +19,28 @@ test_that("the jump sizes in the README match the results", {
     size <- sprintf("%.1f minutes", effects$estimate[effects$term == paste0(term, "TRUE")])
     expect_true(grepl(size, text, fixed = TRUE), info = paste(term, size))
   }
-  for (at in jumps$jump_at) expect_true(grepl(at, text, fixed = TRUE), info = at)
+  at <- setNames(jumps$jump_at, jumps$variable)
+  for (phrase in c(paste("no difference until", at[["age"]]), paste("beyond about", at[["km"]], "km"),
+                   paste("rated below", at[["rating"]]))) {
+    expect_true(grepl(phrase, text, fixed = TRUE), info = phrase)
+  }
+})
+
+test_that("the opening numbers and the order counts match the results", {
+  text <- readme()
+  scores <- result("scores.csv")
+  base <- result("baseline.csv")
+  final <- base$value[base$measure == "rows_final"]
+  slope <- result("original_effects.csv")
+  number <- function(x) format(x, big.mark = ",")
+  for (phrase in c(sprintf("university explained %.0f%%", 100 * scores$r2[1]),
+                   sprintf("corrected model explains %.0f%%", 100 * scores$r2[3]),
+                   sprintf("adds %.2f minutes", slope$estimate[slope$term == "age"]),
+                   paste(number(floor(0.8 * final)), "orders"),
+                   paste(number(final - floor(0.8 * final)), "held-out orders"),
+                   paste("all", number(base$value[base$measure == "rows_raw"]), "customers"))) {
+    expect_true(grepl(phrase, text, fixed = TRUE), info = phrase)
+  }
 })
 
 test_that("the README is honest about the data and the origin", {
@@ -39,4 +60,23 @@ test_that("the weather example in the README matches the results", {
   size <- function(w) sprintf("%.1f", age$estimate[age$weather == w])
   expect_true(grepl(sprintf("%s minutes in sunny weather and %s in windy", size("Sunny"), size("Windy")),
                     readme(), fixed = TRUE))
+})
+
+test_that("the claims about other random splits match the results", {
+  runs <- result("stability.csv")
+  jumps <- result("jumps.csv")
+  text <- readme()
+  expect_true(all(runs$km == jumps$jump_at[1] & runs$age == jumps$jump_at[2] &
+                    runs$rating == jumps$jump_at[3]))
+  expect_true(grepl(sprintf("on %d other random splits", nrow(runs)), text, fixed = TRUE))
+  span <- function(x) sprintf("%.0f%% to %.0f%%", 100 * min(x), 100 * max(x))
+  expect_true(grepl(span(runs$r2_original), text, fixed = TRUE))
+  expect_true(grepl(span(runs$r2_full), text, fixed = TRUE))
+})
+
+test_that("the README shows at most two pictures, and both exist", {
+  pictures <- regmatches(readme(), gregexpr("!\\[[^]]+\\]\\((?!http)[^)]+\\)", readme(), perl = TRUE))[[1]]
+  files <- sub(".*\\((.*)\\)$", "\\1", pictures)
+  expect_lte(length(files), 2)
+  expect_true(all(file.exists(file.path(root, files))))
 })
