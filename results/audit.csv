@@ -4,3 +4,5 @@
 "Chance that two orders in the same city and minute have the same weather",0.166491,"close to 1 (pure chance gives 0.167)"
 "Different ages recorded for a typical courier ID",17,"1, or 2 around a birthday"
 "Number of different pickup delays",3,"dozens"
+"Clock times that ever have two different traffic levels",0,"most of the 176"
+"Share of orders rated below 3.5 that had sunny weather",1,"about 1 in 6"

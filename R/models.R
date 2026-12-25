@@ -116,26 +116,39 @@ robust_table <- function(model) {
              low = unname(estimate - margin), high = unname(estimate + margin))
 }
 
-# Traffic mostly follows the clock. Hours that contain two traffic levels allow a fair
-# comparison, because time of day is the same on both sides.
+# Fit the jump model to one slice of the orders, leaving out whatever does not vary there.
+fit_slice <- function(d, leave_out) {
+  terms <- setdiff(all.vars(jump_formula()), c("minutes", leave_out))
+  varies <- vapply(d[terms], function(x) length(unique(x)) > 1, logical(1))
+  model <- lm(reformulate(terms[varies], "minutes"), d)
+  # An order that is the only one of its kind fits itself perfectly. It tells us nothing
+  # about the rest and makes the HC3 error undefined, so refit without it.
+  alone <- hatvalues(model) > 1 - 1e-8
+  if (any(alone)) model <- lm(formula(model), droplevels(d[!alone, ]))
+  model
+}
+
+# Traffic is set by the clock. Four hours contain a switch from one level to another, so
+# orders placed shortly before and after it can be compared.
 within_hour_traffic <- function(d) {
   rows <- lapply(sort(unique(d$hour)), function(h) {
     here <- d[d$hour == h, ]
     levels_here <- intersect(c("Low", "Medium", "High", "Jam"), unique(as.character(here$traffic)))
     if (length(levels_here) < 2) return(NULL)
     here$traffic <- factor(here$traffic, levels_here)
-    terms <- setdiff(all.vars(jump_formula()), c("minutes", "time_of_day"))
-    varies <- vapply(here[terms], function(x) length(unique(x)) > 1, logical(1))
-    model <- lm(reformulate(terms[varies], "minutes"), here)
-    # An order that is the only one of its kind fits itself perfectly. It tells us nothing
-    # about traffic and makes the HC3 error undefined, so refit without it.
-    alone <- hatvalues(model) > 1 - 1e-8
-    if (any(alone)) model <- lm(formula(model), droplevels(here[!alone, ]))
-    effects <- robust_table(model)
+    effects <- robust_table(fit_slice(here, "time_of_day"))
     effects <- effects[startsWith(effects$term, "traffic"), ]
     data.frame(hour = h,
                contrast = paste(sub("^traffic", "", effects$term), "vs", levels_here[1]),
                effects[c("estimate", "low", "high")])
   })
   do.call(rbind, rows)
+}
+
+# The interactions all involve weather, so estimate the main effects once per kind of weather.
+effects_by_weather <- function(d, terms = c("farTRUE", "olderTRUE", "low_ratingTRUE", "trafficJam")) {
+  do.call(rbind, lapply(levels(d$weather), function(w) {
+    effects <- robust_table(fit_slice(d[d$weather == w, ], "weather"))
+    cbind(weather = w, effects[effects$term %in% terms, ])
+  }))
 }

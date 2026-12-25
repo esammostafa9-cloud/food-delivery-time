@@ -36,6 +36,28 @@ plot_age_jump <- function(d, model) {
     chart_theme()
 }
 
+# The same errors twice: against the prediction, then against one variable.
+plot_two_views <- function(model, d) {
+  average <- function(x, view) {
+    y <- tapply(residuals(model), x, mean)
+    data.frame(view = view, x = as.numeric(names(y)), y = as.vector(y))
+  }
+  views <- c("By predicted minutes", "By courier age")
+  breaks <- quantile(fitted(model), 0:15 / 15)
+  middle <- (breaks[-1] + breaks[-16]) / 2
+  bins <- middle[cut(fitted(model), breaks, labels = FALSE, include.lowest = TRUE)]
+  points <- rbind(average(bins, views[1]), average(d$age, views[2]))
+  points$view <- factor(points$view, views)
+  ggplot(points, aes(x, y)) +
+    geom_hline(yintercept = 0, colour = MUTED, linewidth = 0.4) +
+    geom_point(colour = BLUE, size = 2.6) +
+    facet_wrap(~view, scales = "free_x") +
+    labs(title = "The first view hints at a problem. The second shows where it is.",
+         subtitle = "Average error of the original model (actual minus predicted)", x = NULL, y = "Minutes") +
+    chart_theme() +
+    theme(strip.text = element_text(colour = INK, hjust = 0), panel.spacing = unit(24, "pt"))
+}
+
 plot_scores <- function(scores) {
   scores$model <- factor(scores$model, rev(scores$model))
   scores$mine <- grepl("interactions", scores$model)
@@ -44,7 +66,7 @@ plot_scores <- function(scores) {
     geom_text(aes(label = sprintf("%.3f", r2)), hjust = -0.2, colour = INK, size = 4.2) +
     scale_fill_manual(values = c(`TRUE` = BLUE, `FALSE` = GREY), guide = "none") +
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
-    labs(title = "Fixing the shapes closes most of the gap",
+    labs(title = "Steps and weather interactions close most of the gap",
          subtitle = "Share of variation in delivery time explained (R\u00b2), held-out orders", x = NULL, y = NULL) +
     chart_theme() +
     theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK))

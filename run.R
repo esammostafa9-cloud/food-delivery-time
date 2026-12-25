@@ -25,6 +25,9 @@ message("Baseline reproduced.")
 
 # 2. Find what the original checks missed.
 save_table(lack_of_fit(train), "lack_of_fit.csv")
+spread <- breusch_pagan(baseline)
+save_table(data.frame(test = "breusch_pagan", statistic = spread[["statistic"]], p = spread[["p"]]),
+           "assumptions.csv")
 widths <- c(km = 1, age = 1, rating = 0.1)
 save_table(do.call(rbind, lapply(names(widths), function(v) {
   cbind(variable = v, residual_profile(baseline, train, v, widths[[v]]))
@@ -49,6 +52,7 @@ save_table(rbind(data.frame(term = "none", rmse = cv_rmse(jump_formula(), half_a
 effects <- robust_table(lm(jump_formula(), half_b))
 save_table(effects, "effects.csv")
 save_table(within_hour_traffic(half_b), "within_hour_traffic.csv")
+save_table(effects_by_weather(half_b), "effects_by_weather.csv")
 message("Interactions kept: ", paste(interactions$term, collapse = ", "))
 
 # 4. Compare every model on the same held-out orders.
@@ -85,7 +89,9 @@ save_table(data.frame(
 
 # What the original model claimed, and what is left of its slopes once the jumps are in.
 save_table(robust_table(baseline), "original_effects.csv")
-slopes <- robust_table(lm(update(jump_formula(), . ~ . + km + age + rating), half_b))
+# The interactions stay in: the lowest ratings occur only in sunny weather, where a low rating
+# costs far more, and without the interactions that would pass for a slope in the rating.
+slopes <- robust_table(lm(jump_formula(c(interactions$term, "km", "age", "rating")), half_b))
 save_table(slopes[slopes$term %in% c("km", "age", "rating"), ], "leftover_slopes.csv")
 
 # 6. Draw the charts and render the report.
@@ -94,6 +100,7 @@ save_chart <- function(plot, name, height = 4.5) {
   ggsave(file.path("figures", name), plot, width = 8, height = height, dpi = 160)
 }
 save_chart(plot_age_jump(train, baseline), "age_jump.png")
+save_chart(plot_two_views(baseline, train), "residuals.png", 4)
 save_chart(plot_scores(scores), "scores.png", 3.2)
 save_chart(plot_offsets(raw), "offsets.png", 6)
 save_chart(plot_effects(effects), "effects.png", 5.5)
