@@ -1,4 +1,4 @@
-"variable","jump_at"
-"km",9.5
-"age",30
-"rating",4.5
+"variable","jump_at","without_filled_rows"
+"km",9.5,9.5
+"age",30,30
+"rating",4.5,4.5

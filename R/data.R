@@ -46,6 +46,7 @@ minutes_of_day <- function(clock) {
 }
 
 # impute = FALSE drops rows with gaps instead of filling them (sensitivity check).
+# Row names stay the raw row numbers, so results can be traced back to the file.
 clean_orders <- function(raw, impute = TRUE) {
   number <- function(column) as.numeric(raw[[column]])
   within <- function(x, low, high) replace(x, which(x < low | x > high), NA)
@@ -93,7 +94,6 @@ clean_orders <- function(raw, impute = TRUE) {
   reference <- c(traffic = "Low", vehicle = "motorcycle", weather = "Sunny",
                  festival = "No", city = "Metropolitan", time_of_day = "Morning")
   for (v in names(reference)) d[[v]] <- relevel(factor(d[[v]]), reference[[v]])
-  rownames(d) <- NULL
   attr(d, "rows") <- counts
   d
 }

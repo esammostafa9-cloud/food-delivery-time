@@ -37,3 +37,11 @@ test_that("cleaning follows the rules", {
   expect_true("Metropolitan" %in% levels(d$city))
   expect_equal(nrow(clean_orders(raw, impute = FALSE)), 47)
 })
+
+test_that("cleaned rows keep their raw row number", {
+  raw <- fake_orders(50)
+  raw$Restaurant_latitude[1] <- "0"
+  raw$Delivery_person_Age[4] <- NA
+  expect_equal(rownames(clean_orders(raw))[1], "2")
+  expect_false("4" %in% rownames(clean_orders(raw, impute = FALSE)))
+})
