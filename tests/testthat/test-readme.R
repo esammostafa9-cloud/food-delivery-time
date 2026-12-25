@@ -40,3 +40,22 @@ test_that("the weather example in the README matches the results", {
   expect_true(grepl(sprintf("%s minutes in sunny weather and %s in windy", size("Sunny"), size("Windy")),
                     readme(), fixed = TRUE))
 })
+
+test_that("the claims about other random splits match the results", {
+  runs <- result("stability.csv")
+  jumps <- result("jumps.csv")
+  text <- readme()
+  expect_true(all(runs$km == jumps$jump_at[1] & runs$age == jumps$jump_at[2] &
+                    runs$rating == jumps$jump_at[3]))
+  expect_true(grepl(sprintf("on %d other random splits", nrow(runs)), text, fixed = TRUE))
+  span <- function(x) sprintf("%.0f%% to %.0f%%", 100 * min(x), 100 * max(x))
+  expect_true(grepl(span(runs$r2_original), text, fixed = TRUE))
+  expect_true(grepl(span(runs$r2_full), text, fixed = TRUE))
+})
+
+test_that("the README shows at most two pictures, and both exist", {
+  pictures <- regmatches(readme(), gregexpr("!\\[[^]]+\\]\\((?!http)[^)]+\\)", readme(), perl = TRUE))[[1]]
+  files <- sub(".*\\((.*)\\)$", "\\1", pictures)
+  expect_lte(length(files), 2)
+  expect_true(all(file.exists(file.path(root, files))))
+})

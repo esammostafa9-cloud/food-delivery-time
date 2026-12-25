@@ -10,7 +10,7 @@ test_that("nothing private is in the repository", {
                local_path = "[Cc]:[/\\\\]+Users",
                email = "[A-Za-z0-9._]+@(gmail|outlook|hotmail|yahoo)\\.")
   # This file holds the patterns, so it would always match itself.
-  text_files <- grep("\\.(png)$|test-private\\.R$", files, value = TRUE, invert = TRUE)
+  text_files <- grep("\\.(png|gif)$|test-private\\.R$", files, value = TRUE, invert = TRUE)
   for (f in text_files[file.exists(file.path(root, text_files))]) {
     text <- paste(readLines(file.path(root, f), warn = FALSE), collapse = "\n")
     text <- gsub("base64,[A-Za-z0-9+/=]+", "", text)  # embedded images and fonts

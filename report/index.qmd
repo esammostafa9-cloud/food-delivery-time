@@ -23,6 +23,7 @@ jumps <- read("jumps.csv"); jump <- setNames(jumps$jump_at, jumps$variable)
 kept <- read("interactions.csv"); fit <- read("lack_of_fit.csv")
 hours <- read("within_hour_traffic.csv"); audit <- read("audit.csv")
 by_weather <- read("effects_by_weather.csv"); spread <- read("assumptions.csv")
+repeats <- read("stability.csv")
 dropped <- read("dropped_rows.csv"); steady <- read("sensitivity.csv")
 
 pick <- function(table, term, column = "estimate") table[[column]][match(term, table$term)]
@@ -118,6 +119,27 @@ knitr::kable(data.frame(Model = scores$model, `R²` = f3(scores$r2), RMSE = f2(s
 ```
 
 The random forest [3] is there to show how much is left. It beats my model, so some structure is still missing from it. I stopped where I did because a table of effects is easier to question than a forest.
+
+You can [try both models yourself](demo/index.html) on a small interactive page.
+
+## Is it a lucky split?
+
+All of this rests on one random split of the orders. So I repeated the whole procedure on `r nrow(repeats)` others: search for the steps and interactions again, refit, and score on that split's held-out orders.
+
+```{r}
+stopifnot(repeats$km == jump[["km"]], repeats$age == jump[["age"]], repeats$rating == jump[["rating"]])
+stopifnot(all(sapply(setdiff(kept$term, "none"), grepl, x = repeats$interactions, fixed = TRUE)))
+span <- function(x, f) sprintf("%s to %s", f(min(x)), f(max(x)))
+knitr::kable(data.frame(Model = c("Original model", "With jumps", "With jumps and interactions"),
+                        `R², lowest to highest` = c(span(repeats$r2_original, f3), span(repeats$r2_steps, f3),
+                                                    span(repeats$r2_full, f3)),
+                        `MAE, lowest to highest` = c(span(repeats$mae_original, f2), span(repeats$mae_steps, f2),
+                                                     span(repeats$mae_full, f2)), check.names = FALSE),
+             align = "lrr")
+extra <- sum(lengths(strsplit(repeats$interactions, " + ", fixed = TRUE)) > 4)
+```
+
+Every repeat found the same three steps and kept the same four interactions; `r extra` also kept a fifth, between traffic and vehicle condition. The ranges don't overlap. The splits share most of their orders, so this shows the result doesn't hang on one draw. It can't show that it would hold in other data.
 
 ## Conclusions that changed
 

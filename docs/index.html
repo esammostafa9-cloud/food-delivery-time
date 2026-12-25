@@ -2181,6 +2181,7 @@ vertical-align: -.125em;
   <li><a href="#the-baseline" id="toc-the-baseline" class="nav-link" data-scroll-target="#the-baseline">The baseline</a></li>
   <li><a href="#what-broke" id="toc-what-broke" class="nav-link" data-scroll-target="#what-broke">What broke</a></li>
   <li><a href="#the-fix" id="toc-the-fix" class="nav-link" data-scroll-target="#the-fix">The fix</a></li>
+  <li><a href="#is-it-a-lucky-split" id="toc-is-it-a-lucky-split" class="nav-link" data-scroll-target="#is-it-a-lucky-split">Is it a lucky split?</a></li>
   <li><a href="#conclusions-that-changed" id="toc-conclusions-that-changed" class="nav-link" data-scroll-target="#conclusions-that-changed">Conclusions that changed</a></li>
   <li><a href="#the-data-looks-synthetic" id="toc-the-data-looks-synthetic" class="nav-link" data-scroll-target="#the-data-looks-synthetic">The data looks synthetic</a></li>
   <li><a href="#limits" id="toc-limits" class="nav-link" data-scroll-target="#limits">Limits</a></li>
@@ -2457,6 +2458,47 @@ vertical-align: -.125em;
 </div>
 </div>
 <p>The random forest [3] is there to show how much is left. It beats my model, so some structure is still missing from it. I stopped where I did because a table of effects is easier to question than a forest.</p>
+<p>You can <a href="demo/index.html">try both models yourself</a> on a small interactive page.</p>
+</section>
+<section id="is-it-a-lucky-split" class="level2">
+<h2 class="anchored" data-anchor-id="is-it-a-lucky-split">Is it a lucky split?</h2>
+<p>All of this rests on one random split of the orders. So I repeated the whole procedure on 50 others: search for the steps and interactions again, refit, and score on that split’s held-out orders.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 30%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">R², lowest to highest</th>
+<th style="text-align: right;">MAE, lowest to highest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original model</td>
+<td style="text-align: right;">0.584 to 0.614</td>
+<td style="text-align: right;">4.64 to 4.81</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">With jumps</td>
+<td style="text-align: right;">0.650 to 0.678</td>
+<td style="text-align: right;">4.23 to 4.40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">With jumps and interactions</td>
+<td style="text-align: right;">0.760 to 0.779</td>
+<td style="text-align: right;">3.53 to 3.67</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Every repeat found the same three steps and kept the same four interactions; 5 also kept a fifth, between traffic and vehicle condition. The ranges don’t overlap. The splits share most of their orders, so this shows the result doesn’t hang on one draw. It can’t show that it would hold in other data.</p>
 </section>
 <section id="conclusions-that-changed" class="level2">
 <h2 class="anchored" data-anchor-id="conclusions-that-changed">Conclusions that changed</h2>
