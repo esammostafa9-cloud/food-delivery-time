@@ -36,7 +36,7 @@
     <li><i class="line corrected"></i>Corrected model</li>
   </ul>
   <div id="plot" tabindex="0" role="img" aria-describedby="readout"></div>
-  <p id="readout" class="readout"></p>
+  <p id="readout" class="readout" aria-live="polite"></p>
   <details>
     <summary>Show the numbers as a table</summary>
     <div class="scroll"><table id="numbers"><thead><tr><th></th><th>Orders</th><th>Actual</th><th>Original</th><th>Corrected</th></tr></thead><tbody></tbody></table></div>
@@ -61,11 +61,11 @@
       <p id="gap"></p>
     </div>
   </div>
-  <p class="note">Everything else is held fixed: a motorcycle in average condition, a big city, dinner time, no festival, and 10 minutes until pickup.</p>
+  <p class="note">Everything else is held fixed: a motorcycle in average condition, a big city, dinner time, no festival, and 10 minutes until pickup. In the data the clock decides the traffic, so some of these orders could never occur.</p>
 </section>
 
 <footer>
-  <p>The averages come from <span id="orders"></span> orders that neither model was trained on. Averages of fewer than 20 orders are left out. The gaps compare plain averages, so they differ from the adjusted effects in the report. The dataset looks synthetic, so this is a lesson about models, not about real couriers.</p>
+  <p>The averages come from <span id="orders"></span> orders that neither model was trained on. Values with fewer than 20 orders are averaged with their neighbours. The gaps compare plain averages, so they differ from the adjusted effects in the report. The dataset looks synthetic, so this is a lesson about models, not about real couriers.</p>
   <p><a href="../index.html">Read the full report</a> · <a href="https://github.com/esammostafa9-cloud/food-delivery-time">See the code</a></p>
 </footer>
 </main>

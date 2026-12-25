@@ -22,19 +22,33 @@ window.predict = function predict(model, order, jumps) {
   return minutes;
 };
 
+// How much longer the orders on the slow side of the step took, from the averages on the chart.
+window.headline = function headline(demo, variable, weather) {
+  const cut = demo.jumps[variable];
+  const shown = demo.profiles[variable].filter((p) => p.weather === weather);
+  const average = (list) => list.reduce((sum, p) => sum + p.actual * p.n, 0) / list.reduce((sum, p) => sum + p.n, 0);
+  const above = shown.filter((p) => p.x >= cut - 1e-6);
+  const below = shown.filter((p) => p.x < cut - 1e-6);
+  const where = { All: "", Sandstorms: " in sandstorms", Fog: " in fog" }[weather] ?? ` in ${weather.toLowerCase()} weather`;
+  const who = {
+    age: `Couriers aged ${cut} and over`, rating: `Couriers rated below ${cut}`, km: `Orders beyond ${cut} km`,
+  }[variable];
+  if (!above.length || !below.length) return `${who}: too few orders to compare${where}`;
+  const gap = (average(above) - average(below)) * (variable === "rating" ? -1 : 1);
+  return `${who} take ${Math.abs(gap).toFixed(1)} minutes ${gap >= 0 ? "longer" : "less"}${where}`;
+};
+
 if (typeof document !== "undefined") {
-  const { DEMO, predict } = window;
+  const { DEMO, predict, headline } = window;
   const $ = (id) => document.getElementById(id);
   const VARIABLES = {
     age: { axis: "Courier age", tick: 5, at: (x) => `At age ${x}`, show: (x) => String(x) },
     rating: { axis: "Courier rating", tick: 0.5, at: (x) => `At a rating of ${x.toFixed(1)}`, show: (x) => x.toFixed(1) },
-    km: { axis: "Distance (km)", tick: 5, at: (x) => `At about ${x} km`, show: (x) => String(x) },
+    km: { axis: "Distance (km)", tick: 5, at: (x) => `At about ${Math.round(x)} km`, show: (x) => String(Math.round(x)) },
   };
   const SERIES = ["original", "corrected"];
   const WEATHERS = [...new Set(DEMO.profiles.age.map((p) => p.weather))];
-  const IN_WEATHER = { All: "", Sandstorms: " in sandstorms", Fog: " in fog" };
   const min = (x) => x.toFixed(1);
-  const mean = (list, key) => list.reduce((a, p) => a + p[key] * p.n, 0) / list.reduce((a, p) => a + p.n, 0);
 
   for (const [id, list] of [["weather", WEATHERS], ["o-weather", WEATHERS.slice(1)]]) {
     for (const w of list) $(id).append(new Option(w === "All" ? "All weather" : w, w));
@@ -90,21 +104,6 @@ if (typeof document !== "undefined") {
     $("plot").replaceChildren(svg);
   }
 
-  // Compare the averages either side of the step.
-  function finding() {
-    const cut = DEMO.jumps[state.variable];
-    const shown = points();
-    const above = shown.filter((p) => p.x >= cut - 1e-6);
-    const below = shown.filter((p) => p.x < cut - 1e-6);
-    const where = IN_WEATHER[state.weather] ?? ` in ${state.weather.toLowerCase()} weather`;
-    const who = {
-      age: `Couriers aged ${cut} and over`, rating: `Couriers rated below ${cut}`, km: `Orders beyond ${cut} km`,
-    }[state.variable];
-    if (!above.length || !below.length) return `${who}: too few orders to compare${where}`;
-    const gap = (mean(above, "actual") - mean(below, "actual")) * (state.variable === "rating" ? -1 : 1);
-    return `${who} take ${min(Math.abs(gap))} minutes ${gap >= 0 ? "longer" : "less"}${where}`;
-  }
-
   function update() {
     const variable = VARIABLES[state.variable];
     const shown = points();
@@ -114,7 +113,7 @@ if (typeof document !== "undefined") {
       state.at = (near[near.length - 1] ?? shown[0]).x;
     }
     const here = shown.find((p) => p.x === state.at);
-    $("finding").textContent = finding();
+    $("finding").textContent = headline(DEMO, state.variable, state.weather);
     $("readout").textContent = `${variable.at(here.x)}, deliveries took ${min(here.actual)} minutes on average. ` +
       `The original model says ${min(here.original)} and the corrected one ${min(here.corrected)}.`;
     $("plot").setAttribute("aria-label", `Average delivery time by ${variable.axis.toLowerCase()}. Use the arrow keys to move between points.`);

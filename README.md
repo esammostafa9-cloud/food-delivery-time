@@ -5,7 +5,7 @@
 [![R 4.6.1](https://img.shields.io/badge/R-4.6.1-276dc3.svg)](Dockerfile)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-A delivery-time model from university explained 60% of the variation, and its residual plot was read as fine. I went back, found what was behind a small bend in that plot, and fixed it. The corrected model explains 77%.
+A delivery-time model from university explained 60% of the variation, and its residual plot was read as fine. I went back, found what was behind a small bend in that plot, and fixed it. The corrected model explains 76%.
 
 ![The demo page. Dots show the real average delivery time at each courier age: flat until 29, then a jump at 30. The original model draws a slope through the jump, and the corrected model follows it. The weather and the variable then change, and the same thing happens for distance and rating.](docs/demo/demo.gif)
 
@@ -22,11 +22,11 @@ Every model was trained on the same 32,282 orders and scored on the same 8,071 h
 | **With jumps and interactions** | 0.765 | 4.53 | 3.62 |
 | Random forest, for comparison | 0.833 | 3.82 | 3.09 |
 
-The corrected model is still a linear regression, so you can read its effects in a small table. The forest shows there is more to find.
+The corrected model is still a linear regression, so its effects can be read directly. The report shows the main ones for each kind of weather. The forest shows there is more to find.
 
 ## What went wrong
 
-**Three slopes were really steps.** The original model said each year of courier age adds 0.39 minutes. In the data, age makes no difference until 30, and from then on deliveries take 4.9 minutes longer. Orders beyond 9.5 km take 4.7 minutes longer, and couriers rated below 4.5 take 6.2 minutes longer. These are averages, adjusted for the other variables.
+**Three slopes were really steps.** The original model said each year of courier age adds 0.39 minutes. In the data, age makes no difference until 30, and from then on deliveries take 4.9 minutes longer. Orders beyond about 9.5 km take 4.7 minutes longer, and couriers rated below 4.5 take 6.2 minutes longer. These are averages, adjusted for the other variables.
 
 **The usual residual plot only hinted at it.** Errors plotted against predictions show a mild bend that is easy to dismiss. The same errors plotted against one variable show exactly where the model breaks:
 
@@ -39,7 +39,7 @@ The corrected model is still a linear regression, so you can read its effects in
 - **It isn't a lucky split.** I repeated the whole search on 50 other random splits. Every one found the same three steps. The original model explained 58% to 61% of the variation, and the corrected one 76% to 78%.
 - **The comparison starts from the right place.** The run stops unless it first reproduces the original model's scores to four decimals.
 - **Finding and measuring are separate.** The steps were found on one half of the training orders and measured on the other. The report lists what that can't rule out.
-- **The text can't drift from the numbers.** Tests compare this README's main figures with the result tables, and the demo's predictions with R's.
+- **The main numbers are tested.** Tests compare this README's main figures with the result tables, and the demo's predictions and headlines with R's.
 
 ## The data looks synthetic
 
@@ -58,12 +58,18 @@ docker build -t food-delivery-time .
 docker run --rm -v "${PWD}:/work" food-delivery-time
 ```
 
-The last command rebuilds every table, chart, the report and the demo's data in under a minute on my laptop. On Windows, use PowerShell. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
+The last command rebuilds the charts, the report, the demo's data and every table except the 50 repeats, in under a minute on my laptop. On Windows, use PowerShell. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
 
 The tests use made-up orders, so they run without the data:
 
 ```
 docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/testthat.R
+```
+
+The 50 repeats take a minute or two:
+
+```
+docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
 ```
 
 ## Find your way around

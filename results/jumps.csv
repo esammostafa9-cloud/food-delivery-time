@@ -1,4 +1,4 @@
-"variable","jump_at","without_filled_rows"
-"km",9.5,9.5
-"age",30,30
-"rating",4.5,4.5
+"variable","jump_at","last_before","first_after","without_filled_rows"
+"km",9.5,9.37448,10.2656,9.5
+"age",30,29,30,30
+"rating",4.5,4.4,4.5,4.5

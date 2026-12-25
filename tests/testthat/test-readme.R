@@ -19,7 +19,28 @@ test_that("the jump sizes in the README match the results", {
     size <- sprintf("%.1f minutes", effects$estimate[effects$term == paste0(term, "TRUE")])
     expect_true(grepl(size, text, fixed = TRUE), info = paste(term, size))
   }
-  for (at in jumps$jump_at) expect_true(grepl(at, text, fixed = TRUE), info = at)
+  at <- setNames(jumps$jump_at, jumps$variable)
+  for (phrase in c(paste("no difference until", at[["age"]]), paste("beyond about", at[["km"]], "km"),
+                   paste("rated below", at[["rating"]]))) {
+    expect_true(grepl(phrase, text, fixed = TRUE), info = phrase)
+  }
+})
+
+test_that("the opening numbers and the order counts match the results", {
+  text <- readme()
+  scores <- result("scores.csv")
+  base <- result("baseline.csv")
+  final <- base$value[base$measure == "rows_final"]
+  slope <- result("original_effects.csv")
+  number <- function(x) format(x, big.mark = ",")
+  for (phrase in c(sprintf("university explained %.0f%%", 100 * scores$r2[1]),
+                   sprintf("corrected model explains %.0f%%", 100 * scores$r2[3]),
+                   sprintf("adds %.2f minutes", slope$estimate[slope$term == "age"]),
+                   paste(number(floor(0.8 * final)), "orders"),
+                   paste(number(final - floor(0.8 * final)), "held-out orders"),
+                   paste("all", number(base$value[base$measure == "rows_raw"]), "customers"))) {
+    expect_true(grepl(phrase, text, fixed = TRUE), info = phrase)
+  }
 })
 
 test_that("the README is honest about the data and the origin", {
