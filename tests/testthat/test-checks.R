@@ -21,3 +21,43 @@ test_that("average residuals show where the line is wrong", {
   expect_equal(got$n, c(2, 1, 1))
   expect_equal(got$mean_residual, c(-6.5, 1.5, 11.5))
 })
+
+found <- function(audit, pattern) audit$found[grepl(pattern, audit$check)]
+
+test_that("the audit measures customers placed on a perfect diagonal", {
+  raw <- fake_orders(4)
+  expect_equal(found(audit_data(raw), "north and east"), 1)
+  raw$Delivery_location_latitude[1] <- as.character(as.numeric(raw$Delivery_location_latitude[1]) + 0.5)
+  expect_equal(found(audit_data(raw), "north and east"), 0.75)
+})
+
+test_that("the audit compares weather for orders in the same city and minute", {
+  raw <- fake_orders(4)
+  raw$Order_Date <- "01-03-2022"
+  raw$Time_Orderd <- c("10:00:00", "10:00:00", "11:00:00", "12:00:00")
+  raw$Weatherconditions <- c("conditions Fog", "conditions Fog", "conditions Sunny", "conditions Fog")
+  expect_equal(found(audit_data(raw), "same weather"), 1)
+  raw$Weatherconditions[2] <- "conditions Sunny"
+  expect_equal(found(audit_data(raw), "same weather"), 0)
+})
+
+test_that("the audit counts ages per courier and pickup delays", {
+  raw <- fake_orders(4)
+  raw$Delivery_person_ID <- c("AAARES01DEL01", "AAARES01DEL01", "AAARES01DEL01", "BBBRES01DEL01")
+  raw$Delivery_person_Age <- c("20", "30", "40", "25")
+  raw$Time_Orderd <- "10:00:00"
+  raw$Time_Order_picked <- c("10:05:00", "10:05:00", "10:10:00", "10:10:00")
+  got <- audit_data(raw)
+  expect_equal(found(got, "ages"), 2)
+  expect_equal(found(got, "pickup delays"), 2)
+})
+
+test_that("rows lost in cleaning are counted by group", {
+  raw <- fake_orders(50)
+  raw$Type_of_vehicle[1:2] <- "bicycle"
+  raw$Restaurant_latitude[1:2] <- "0"
+  got <- dropped_rows(raw)
+  bike <- got[got$group == "vehicle: bicycle", ]
+  expect_equal(c(bike$before, bike$after), c(2, 0))
+  expect_equal(sum(got$after[startsWith(got$group, "condition")]), 48)
+})

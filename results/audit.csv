@@ -1,0 +1,6 @@
+"check","found","if_real"
+"Share of customers exactly as far north and east of the restaurant",1,"close to 0"
+"Number of different distances north",12,"thousands"
+"Chance that two orders in the same city and minute have the same weather",0.166491,"close to 1 (pure chance gives 0.167)"
+"Different ages recorded for a typical courier ID",17,"1, or 2 around a birthday"
+"Number of different pickup delays",3,"dozens"

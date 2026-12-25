@@ -38,7 +38,6 @@ half_a <- train[in_a, ]
 half_b <- train[-in_a, ]
 half_a$fold <- sample(rep(1:5, length.out = nrow(half_a)))
 jumps <- find_jumps(half_a)
-save_table(data.frame(variable = names(jumps), jump_at = jumps), "jumps.csv")
 message("Jumps found at: ", paste(names(jumps), jumps, collapse = ", "))
 
 # 3. Correct the model.
@@ -65,3 +64,20 @@ predictions <- list(
 scores <- data.frame(model = names(predictions),
                      t(vapply(predictions, function(p) score(test$minutes, p), numeric(3))))
 save_table(scores, "scores.csv")
+
+# 5. Test the result and the data.
+save_table(audit_data(raw), "audit.csv")
+save_table(dropped_rows(raw), "dropped_rows.csv")
+no_gaps <- rownames(clean_orders(raw, impute = FALSE))
+effects_no_gaps <- robust_table(lm(jump_formula(), half_b[rownames(half_b) %in% no_gaps, ]))
+key <- c("farTRUE", "olderTRUE", "low_ratingTRUE", "condition_f1", "condition_f2",
+         "trafficHigh", "trafficJam", "trafficMedium", "festivalYes")
+save_table(data.frame(
+  term = key,
+  all_rows = effects$estimate[match(key, effects$term)],
+  without_filled_rows = effects_no_gaps$estimate[match(key, effects_no_gaps$term)]
+), "sensitivity.csv")
+save_table(data.frame(
+  variable = names(jumps), jump_at = jumps,
+  without_filled_rows = find_jumps(half_a[rownames(half_a) %in% no_gaps, ])
+), "jumps.csv")
