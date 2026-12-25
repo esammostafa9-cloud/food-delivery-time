@@ -56,3 +56,55 @@ test_that("cross-validation matches lm and survives a category seen once", {
   d$city <- relevel(factor(d$city), "Metropolitan")
   expect_true(is.finite(cv_rmse(minutes ~ km + city, d)))
 })
+
+jump_ready <- function(n = 1500, seed = 4) {
+  d <- clean_orders(fake_orders(n, seed))
+  d <- add_jumps(d, c(km = 9.5, age = 30, rating = 4.5))
+  d$fold <- rep(1:5, length.out = nrow(d))
+  d
+}
+
+test_that("a planted interaction is found and nothing else is", {
+  d <- jump_ready()
+  set.seed(5)
+  noise <- rnorm(nrow(d))
+  d$minutes <- 20 + 3 * d$far + noise
+  expect_equal(nrow(choose_interactions(d)), 0)
+  d$minutes <- d$minutes + 6 * (d$far & d$weather == "Fog")
+  got <- choose_interactions(d)
+  expect_equal(got$term, "far:weather")
+  expect_lt(got$rmse, 1.1)
+})
+
+test_that("robust intervals use HC3", {
+  d <- jump_ready(300)
+  m <- lm(minutes ~ km + older, d)
+  got <- robust_table(m)
+  se <- sqrt(diag(sandwich::vcovHC(m, type = "HC3")))
+  expect_equal(got$term, names(coef(m)))
+  expect_equal(got$high - got$low, unname(2 * qt(0.975, df.residual(m)) * se))
+})
+
+test_that("traffic is compared only inside hours that have two levels", {
+  d <- jump_ready()
+  d$traffic <- factor(ifelse(d$hour == 11 & seq_len(nrow(d)) %% 2 == 0, "High", "Low"),
+                      c("Low", "High", "Jam", "Medium"))
+  set.seed(6)
+  d$minutes <- 20 + 7 * (d$traffic == "High") + rnorm(nrow(d))
+  got <- within_hour_traffic(d)
+  expect_equal(got$hour, 11)
+  expect_equal(got$contrast, "High vs Low")
+  expect_lt(got$low, 7)
+  expect_gt(got$high, 7)
+})
+
+test_that("a category seen once does not blank out the traffic interval", {
+  d <- jump_ready()
+  d$traffic <- factor(ifelse(d$hour == 11 & seq_len(nrow(d)) %% 2 == 0, "High", "Low"),
+                      c("Low", "High", "Jam", "Medium"))
+  d$weather <- as.character(d$weather)
+  d$weather[which(d$hour == 11)[1]] <- "Hail"
+  d$weather <- relevel(factor(d$weather), "Sunny")
+  expect_no_warning(got <- within_hour_traffic(d))
+  expect_false(anyNA(got))
+})
