@@ -3,3 +3,6 @@ data/*.csv
 .Rhistory
 .Rproj.user/
 .superpowers/
+.quarto/
+*.quarto_ipynb
+report/.gitignore

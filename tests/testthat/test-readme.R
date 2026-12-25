@@ -1,0 +1,30 @@
+root <- file.path("..", "..")
+result <- function(name) read.csv(file.path(root, "results", name))
+readme <- function() paste(readLines(file.path(root, "README.md"), warn = FALSE), collapse = "\n")
+
+test_that("every score in the README matches the results", {
+  text <- readme()
+  scores <- result("scores.csv")
+  for (i in seq_len(nrow(scores))) {
+    row <- sprintf("%.3f | %.2f | %.2f", scores$r2[i], scores$rmse[i], scores$mae[i])
+    expect_true(grepl(row, text, fixed = TRUE), info = paste(scores$model[i], row))
+  }
+})
+
+test_that("the jump sizes in the README match the results", {
+  text <- readme()
+  effects <- result("effects.csv")
+  jumps <- result("jumps.csv")
+  for (term in c("far", "older", "low_rating")) {
+    size <- sprintf("%.1f minutes", effects$estimate[effects$term == paste0(term, "TRUE")])
+    expect_true(grepl(size, text, fixed = TRUE), info = paste(term, size))
+  }
+  for (at in jumps$jump_at) expect_true(grepl(at, text, fixed = TRUE), info = at)
+})
+
+test_that("the README is honest about the data and the origin", {
+  text <- readme()
+  expect_true(grepl("strong signs of being synthetic", text, fixed = TRUE))
+  expect_true(grepl(paste("This project grew out of a university group assignment. The code,",
+    "corrected analysis and report in this repository are my own later rebuild."), text, fixed = TRUE))
+})
