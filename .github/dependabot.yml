@@ -4,3 +4,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Wait a week before taking a new release, in case it is withdrawn.
+    cooldown:
+      default-days: 7

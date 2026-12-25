@@ -12,8 +12,10 @@ chart_theme <- function() {
     theme(text = element_text(colour = INK), axis.text = element_text(colour = MUTED),
           axis.title = element_text(colour = MUTED), plot.subtitle = element_text(colour = MUTED),
           plot.title = element_text(face = "bold"), plot.title.position = "plot",
-          panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#e8e8e8", linewidth = 0.3),
-          plot.background = element_rect(fill = "white", colour = NA), plot.margin = margin(14, 18, 12, 14))
+          panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "#e8e8e8", linewidth = 0.3),
+          plot.background = element_rect(fill = "white", colour = NA),
+          plot.margin = margin(14, 18, 12, 14))
 }
 
 plot_age_jump <- function(d, model) {
@@ -67,7 +69,8 @@ plot_scores <- function(scores) {
     scale_fill_manual(values = c(`TRUE` = BLUE, `FALSE` = GREY), guide = "none") +
     scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
     labs(title = "Steps and weather interactions close most of the gap",
-         subtitle = "Share of variation in delivery time explained (R\u00b2), held-out orders", x = NULL, y = NULL) +
+         subtitle = "Share of variation in delivery time explained (R\u00b2), held-out orders",
+         x = NULL, y = NULL) +
     chart_theme() +
     theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = INK))
 }

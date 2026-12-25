@@ -86,20 +86,29 @@ jump_formula <- function(interactions = character()) {
               response = "minutes")
 }
 
+# Run f on every item, on up to four cores. A worker that fails stops the run with its own
+# message; mclapply() alone would only return the message as if it were a result.
+run_parallel <- function(items, f) {
+  # Windows cannot fork, so it works through the items one after another.
+  cores <- if (.Platform$OS.type == "windows") 1 else min(4, parallel::detectCores())
+  results <- parallel::mclapply(items, function(item) tryCatch(f(item), error = identity), mc.cores = cores)
+  for (r in results) {
+    if (inherits(r, "error")) stop("A worker failed: ", conditionMessage(r), call. = FALSE)
+    if (is.null(r)) stop("A worker was killed, most likely because memory ran out.", call. = FALSE)
+  }
+  if (all(lengths(results) == 1)) unlist(results) else results
+}
+
 # Add the most useful pair, one at a time, until the best one left cuts the error by under 1%.
 choose_interactions <- function(d, min_gain = 0.01) {
   pairs <- combn(c("far", "traffic", "weather", "condition_f", "extra_f", "festival",
                    "older", "low_rating"), 2, paste, collapse = ":")
   chosen <- data.frame(term = character(), rmse = numeric())
   best <- cv_rmse(jump_formula(), d)
-  # Windows cannot fork, so it tries the pairs one after another.
-  cores <- if (.Platform$OS.type == "windows") 1 else min(4, parallel::detectCores())
   repeat {
     left <- setdiff(pairs, chosen$term)
     if (!length(left)) break
-    errors <- unlist(parallel::mclapply(left, function(p) {
-      cv_rmse(jump_formula(c(chosen$term, p)), d)
-    }, mc.cores = cores))
+    errors <- run_parallel(left, function(p) cv_rmse(jump_formula(c(chosen$term, p)), d))
     if (min(errors) > best * (1 - min_gain)) break
     best <- min(errors)
     chosen[nrow(chosen) + 1, ] <- list(left[which.min(errors)], best)

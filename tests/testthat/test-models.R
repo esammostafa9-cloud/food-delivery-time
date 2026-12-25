@@ -120,3 +120,9 @@ test_that("effects are reported separately for each kind of weather", {
   expect_equal(age$estimate[age$weather == "Sunny"], 2, tolerance = 0.15)
   expect_false(anyNA(got))
 })
+
+test_that("a failed worker stops the run and says why", {
+  expect_equal(run_parallel(1:5, function(i) i^2), (1:5)^2)
+  expect_error(suppressWarnings(run_parallel(1:5, function(i) if (i == 3) stop("no memory left") else i)),
+               "no memory left")
+})
