@@ -28,3 +28,15 @@ test_that("the README is honest about the data and the origin", {
   expect_true(grepl(paste("This project grew out of a university group assignment. The code,",
     "corrected analysis and report in this repository are my own later rebuild."), text, fixed = TRUE))
 })
+
+test_that("the README does not call the original diagnostics clean", {
+  expect_false(grepl("passed its assumption checks", readme(), fixed = TRUE))
+})
+
+test_that("the weather example in the README matches the results", {
+  by_weather <- result("effects_by_weather.csv")
+  age <- by_weather[by_weather$term == "olderTRUE", ]
+  size <- function(w) sprintf("%.1f", age$estimate[age$weather == w])
+  expect_true(grepl(sprintf("%s minutes in sunny weather and %s in windy", size("Sunny"), size("Windy")),
+                    readme(), fixed = TRUE))
+})

@@ -108,3 +108,15 @@ test_that("a category seen once does not blank out the traffic interval", {
   expect_no_warning(got <- within_hour_traffic(d))
   expect_false(anyNA(got))
 })
+
+test_that("effects are reported separately for each kind of weather", {
+  d <- jump_ready(3000)
+  set.seed(7)
+  d$minutes <- 20 + ifelse(d$weather == "Fog", 8, 2) * d$older + rnorm(nrow(d))
+  got <- effects_by_weather(d)
+  age <- got[got$term == "olderTRUE", ]
+  expect_setequal(age$weather, levels(d$weather))
+  expect_equal(age$estimate[age$weather == "Fog"], 8, tolerance = 0.05)
+  expect_equal(age$estimate[age$weather == "Sunny"], 2, tolerance = 0.15)
+  expect_false(anyNA(got))
+})

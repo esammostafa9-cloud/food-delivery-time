@@ -1,5 +1,6 @@
 test_that("nothing private is in the repository", {
   root <- file.path("..", "..")
+  skip_if_not(file.exists(file.path(root, ".git")), "a git checkout")
   files <- system2("git", c("-c", "safe.directory=*", "-C", root, "ls-files", "--cached",
                             "--others", "--exclude-standard"), stdout = TRUE)
   expect_gt(length(files), 10)  # an empty list would make this test pass without checking

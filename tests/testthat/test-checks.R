@@ -61,3 +61,30 @@ test_that("rows lost in cleaning are counted by group", {
   expect_equal(c(bike$before, bike$after), c(2, 0))
   expect_equal(sum(got$after[startsWith(got$group, "condition")]), 48)
 })
+
+test_that("the Breusch-Pagan test separates even from uneven spread", {
+  set.seed(8)
+  x <- runif(2000)
+  even <- lm(y ~ x, data.frame(x, y = x + rnorm(2000)))
+  uneven <- lm(y ~ x, data.frame(x, y = x + rnorm(2000, sd = 0.2 + x)))
+  expect_gt(breusch_pagan(even)[["p"]], 0.01)
+  expect_lt(breusch_pagan(uneven)[["p"]], 1e-10)
+})
+
+test_that("the audit counts clock times that have two traffic levels", {
+  raw <- fake_orders(3)
+  raw$Time_Orderd <- c("10:00:00", "10:00:00", "11:00:00")
+  raw$Road_traffic_density <- c("Low", "Low", "Jam")
+  expect_equal(found(audit_data(raw), "traffic"), 0)
+  raw$Road_traffic_density[2] <- "Jam"
+  expect_equal(found(audit_data(raw), "traffic"), 1)
+})
+
+test_that("the audit checks the weather on the lowest-rated orders", {
+  raw <- fake_orders(4)
+  raw$Delivery_person_Ratings <- c("2.5", "3", "3.4", "4.8")
+  raw$Weatherconditions <- c("conditions Sunny", "conditions Sunny", NA, "conditions Fog")
+  expect_equal(found(audit_data(raw), "rated below 3.5"), 1)
+  raw$Weatherconditions[2] <- "conditions Fog"
+  expect_equal(found(audit_data(raw), "rated below 3.5"), 0.5)
+})

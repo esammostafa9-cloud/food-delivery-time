@@ -23,6 +23,15 @@ lack_of_fit <- function(d, vars = c("km", "age", "rating", "condition", "extra_o
   do.call(rbind, rows)
 }
 
+# Does the spread of the errors change with the predictors? (Koenker's version of the test.)
+breusch_pagan <- function(model) {
+  x <- model.matrix(model)
+  squared <- residuals(model)^2
+  left <- sum(lm.fit(x, squared)$residuals^2)
+  statistic <- length(squared) * (1 - left / sum((squared - mean(squared))^2))
+  c(statistic = statistic, p = pchisq(statistic, ncol(x) - 1, lower.tail = FALSE))
+}
+
 # Does the file behave like records of real deliveries?
 audit_data <- function(raw) {
   offset <- function(end, start) {
@@ -45,17 +54,27 @@ audit_data <- function(raw) {
                  function(x) length(unique(x[!is.na(x)])))
   delay <- (minutes_of_day(raw$Time_Order_picked) - minutes_of_day(raw$Time_Orderd)) %% 1440
 
+  timed <- !is.na(raw$Time_Orderd) & !is.na(raw$Road_traffic_density)
+  levels_per_time <- tapply(raw$Road_traffic_density[timed], raw$Time_Orderd[timed],
+                            function(x) length(unique(x)))
+  low_rated <- known & as.numeric(raw$Delivery_person_Ratings) < 3.5
+
   data.frame(
     check = c("Share of customers exactly as far north and east of the restaurant",
               "Number of different distances north",
               "Chance that two orders in the same city and minute have the same weather",
               "Different ages recorded for a typical courier ID",
-              "Number of different pickup delays"),
+              "Number of different pickup delays",
+              "Clock times that ever have two different traffic levels",
+              "Share of orders rated below 3.5 that had sunny weather"),
     found = c(mean(abs(north - east) < 2e-6), length(unique(round(north, 2))),
-              shared, median(ages), length(unique(delay[!is.na(delay)]))),
+              shared, median(ages), length(unique(delay[!is.na(delay)])),
+              sum(levels_per_time > 1),
+              mean(raw$Weatherconditions[which(low_rated)] == "conditions Sunny")),
     if_real = c("close to 0", "thousands",
                 sprintf("close to 1 (pure chance gives %.3f)", by_chance),
-                "1, or 2 around a birthday", "dozens")
+                "1, or 2 around a birthday", "dozens",
+                paste("most of the", length(levels_per_time)), "about 1 in 6")
   )
 }
 
