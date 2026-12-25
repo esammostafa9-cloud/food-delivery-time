@@ -18,3 +18,41 @@ test_that("a baseline that does not match stops the run", {
   expect_error(check_baseline(0.5, good), "0.5981")
   expect_error(check_baseline(0.59811, replace(good, "mae", 4.8)), "4.7376")
 })
+
+test_that("the jump search finds a planted jump", {
+  d <- clean_orders(fake_orders(600, seed = 2))
+  set.seed(3)
+  d$minutes <- 20 + 6 * (d$age >= 30) - 5 * (d$rating >= 4.5 - 1e-6) + rnorm(nrow(d))
+  got <- find_jumps(d)
+  expect_named(got, c("km", "age", "rating"))
+  expect_equal(got[["age"]], 30)
+  expect_equal(got[["rating"]], 4.5)
+})
+
+test_that("jump columns switch exactly at the cut", {
+  d <- clean_orders(fake_orders(50))
+  d$age[1:2] <- c(29, 30)
+  d$rating[1:2] <- c(4.4, 4.5)
+  d$km[1:2] <- c(9.49, 9.5)
+  got <- add_jumps(d, c(km = 9.5, age = 30, rating = 4.5))
+  expect_equal(got$older[1:2], c(FALSE, TRUE))
+  expect_equal(got$low_rating[1:2], c(TRUE, FALSE))
+  expect_equal(got$far[1:2], c(FALSE, TRUE))
+  expect_s3_class(got$condition_f, "factor")
+  expect_s3_class(got$extra_f, "factor")
+})
+
+test_that("cross-validation matches lm and survives a category seen once", {
+  d <- clean_orders(fake_orders(100))
+  d$fold <- rep(1:5, 20)
+  by_hand <- numeric(100)
+  for (k in 1:5) {
+    fit <- lm(minutes ~ km + city, d[d$fold != k, ])
+    by_hand[d$fold == k] <- predict(fit, d[d$fold == k, ])
+  }
+  expect_equal(cv_rmse(minutes ~ km + city, d), sqrt(mean((d$minutes - by_hand)^2)))
+  d$city <- as.character(d$city)
+  d$city[1] <- "Nowhere"
+  d$city <- relevel(factor(d$city), "Metropolitan")
+  expect_true(is.finite(cv_rmse(minutes ~ km + city, d)))
+})
