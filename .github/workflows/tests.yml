@@ -17,5 +17,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build -t food-delivery-time .
-      - run: docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/testthat.R
+      - name: Build the image
+        run: docker build -t food-delivery-time .
+      - name: Lint
+        run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time Rscript tests/lint.R
+      # No network and a read-only copy: the tests can't depend on either.
+      - name: Test
+        run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time Rscript tests/testthat.R
