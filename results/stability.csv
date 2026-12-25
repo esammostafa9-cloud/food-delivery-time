@@ -1,0 +1,51 @@
+"seed","km","age","rating","interactions","r2_original","mae_original","r2_steps","mae_steps","r2_full","mae_full"
+1,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599505,4.75912,0.668611,4.32214,0.772584,3.58527
+2,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.606723,4.68939,0.676804,4.26407,0.771155,3.59451
+3,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.596017,4.7952,0.660967,4.39305,0.761629,3.67469
+4,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.588815,4.77553,0.658123,4.35285,0.762961,3.65238
+5,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.590831,4.75087,0.662196,4.32382,0.762482,3.62463
+6,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.591115,4.79998,0.659277,4.40018,0.766203,3.65225
+7,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.598164,4.76647,0.673061,4.31352,0.776795,3.56427
+8,9.5,30,4.5,"far:weather + traffic:condition_f + traffic:weather + weather:low_rating + weather:older",0.597305,4.69482,0.668222,4.27385,0.777322,3.53792
+9,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599364,4.7755,0.66842,4.35576,0.770156,3.62851
+10,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599842,4.69279,0.666893,4.2871,0.766741,3.63071
+11,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.608715,4.64299,0.67821,4.23404,0.773481,3.56776
+12,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.608893,4.66835,0.677172,4.24716,0.775532,3.54475
+13,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.589756,4.76012,0.664673,4.30209,0.766267,3.61719
+14,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.594332,4.80482,0.666419,4.36858,0.772496,3.61979
+15,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.59643,4.74521,0.670571,4.28464,0.767156,3.60961
+16,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.592823,4.74412,0.661599,4.33657,0.768515,3.58316
+17,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.591888,4.77227,0.658418,4.37311,0.764235,3.64522
+18,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599762,4.67437,0.666567,4.26419,0.764277,3.59255
+19,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.597496,4.74643,0.667668,4.32195,0.771148,3.59698
+20,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.598893,4.74124,0.668212,4.3298,0.770725,3.616
+21,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.591983,4.74816,0.656413,4.35641,0.764868,3.60515
+22,9.5,30,4.5,"far:weather + traffic:condition_f + traffic:weather + weather:low_rating + weather:older",0.60248,4.69828,0.666677,4.30639,0.774467,3.55741
+23,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.597113,4.71818,0.666269,4.3182,0.766983,3.60492
+24,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.593098,4.735,0.667507,4.26095,0.76603,3.59779
+25,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.593249,4.72782,0.664448,4.2935,0.766056,3.60952
+26,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.603337,4.72517,0.67499,4.30202,0.775208,3.58479
+27,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.603359,4.67429,0.668523,4.28164,0.769794,3.57673
+28,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.601751,4.75833,0.664455,4.36123,0.769221,3.61883
+29,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.592718,4.77492,0.663179,4.3541,0.766121,3.64489
+30,9.5,30,4.5,"far:weather + traffic:condition_f + traffic:weather + weather:low_rating + weather:older",0.599239,4.71926,0.66378,4.31658,0.770268,3.59021
+31,9.5,30,4.5,"far:weather + traffic:condition_f + traffic:weather + weather:low_rating + weather:older",0.58428,4.76939,0.6502,4.39014,0.766146,3.60252
+32,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.597232,4.76094,0.665946,4.34051,0.767772,3.62315
+33,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.590742,4.76744,0.663469,4.33423,0.764005,3.62524
+34,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.59332,4.76837,0.665471,4.30688,0.768393,3.60409
+35,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.595694,4.79039,0.664386,4.35413,0.766255,3.64865
+36,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599227,4.80652,0.666779,4.39407,0.774772,3.60235
+37,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.5896,4.77478,0.662322,4.32786,0.76619,3.60721
+38,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.597998,4.73806,0.668092,4.31063,0.771465,3.57265
+39,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.590037,4.75893,0.658916,4.32815,0.759829,3.64809
+40,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.593651,4.74855,0.661635,4.33855,0.765576,3.63
+41,9.5,30,4.5,"far:weather + traffic:condition_f + traffic:weather + weather:low_rating + weather:older",0.605956,4.69478,0.673949,4.28047,0.778314,3.53826
+42,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.613537,4.65917,0.674582,4.27614,0.778672,3.53021
+43,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.605191,4.68041,0.669086,4.29717,0.767744,3.61429
+44,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.595065,4.73204,0.66573,4.31782,0.772997,3.57544
+45,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.601177,4.71377,0.663729,4.3239,0.767662,3.59957
+46,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.595198,4.71424,0.665528,4.28763,0.7694,3.52944
+47,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599412,4.73357,0.669266,4.32728,0.76941,3.59688
+48,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.591506,4.73932,0.662472,4.30152,0.766059,3.58017
+49,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.607716,4.67335,0.675298,4.26681,0.772347,3.57969
+50,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.595486,4.76951,0.667459,4.34714,0.768726,3.62964

@@ -126,3 +126,14 @@ test_that("a failed worker stops the run and says why", {
   expect_error(suppressWarnings(run_parallel(1:5, function(i) if (i == 3) stop("no memory left") else i)),
                "no memory left")
 })
+
+test_that("repeating the analysis finds planted steps and reports every score", {
+  d <- clean_orders(fake_orders(1500))
+  d$minutes <- 20 + 6 * (d$age >= 30) + 5 * (d$rating < 4.5) + 4 * (d$km >= 9.5) + rnorm(nrow(d))
+  once <- repeat_analysis(d, 1)
+  expect_equal(once$age, 30)
+  expect_equal(once$rating, 4.5)
+  expect_gt(once$r2_steps, once$r2_original)
+  expect_equal(once, repeat_analysis(d, 1))
+  expect_false(identical(once$r2_steps, repeat_analysis(d, 2)$r2_steps))
+})

@@ -86,11 +86,11 @@ jump_formula <- function(interactions = character()) {
               response = "minutes")
 }
 
-# Run f on every item, on up to four cores. A worker that fails stops the run with its own
+# Run f on every item, on several cores. A worker that fails stops the run with its own
 # message; mclapply() alone would only return the message as if it were a result.
-run_parallel <- function(items, f) {
+run_parallel <- function(items, f, cores = 4) {
   # Windows cannot fork, so it works through the items one after another.
-  cores <- if (.Platform$OS.type == "windows") 1 else min(4, parallel::detectCores())
+  cores <- if (.Platform$OS.type == "windows") 1 else min(cores, parallel::detectCores())
   results <- parallel::mclapply(items, function(item) tryCatch(f(item), error = identity), mc.cores = cores)
   for (r in results) {
     if (inherits(r, "error")) stop("A worker failed: ", conditionMessage(r), call. = FALSE)
@@ -100,7 +100,7 @@ run_parallel <- function(items, f) {
 }
 
 # Add the most useful pair, one at a time, until the best one left cuts the error by under 1%.
-choose_interactions <- function(d, min_gain = 0.01) {
+choose_interactions <- function(d, min_gain = 0.01, cores = 4) {
   pairs <- combn(c("far", "traffic", "weather", "condition_f", "extra_f", "festival",
                    "older", "low_rating"), 2, paste, collapse = ":")
   chosen <- data.frame(term = character(), rmse = numeric())
@@ -108,12 +108,31 @@ choose_interactions <- function(d, min_gain = 0.01) {
   repeat {
     left <- setdiff(pairs, chosen$term)
     if (!length(left)) break
-    errors <- run_parallel(left, function(p) cv_rmse(jump_formula(c(chosen$term, p)), d))
+    errors <- run_parallel(left, function(p) cv_rmse(jump_formula(c(chosen$term, p)), d), cores)
     if (min(errors) > best * (1 - min_gain)) break
     best <- min(errors)
     chosen[nrow(chosen) + 1, ] <- list(left[which.min(errors)], best)
   }
   chosen
+}
+
+# The whole procedure again on a different random split: find the steps and interactions on half
+# of the training orders, fit on all of them, score on the held-out ones.
+repeat_analysis <- function(orders, seed) {
+  parts <- split_rows(orders, seed)
+  half <- parts$train[sample(nrow(parts$train), floor(nrow(parts$train) / 2)), ]
+  half$fold <- sample(rep(1:5, length.out = nrow(half)))
+  jumps <- find_jumps(half)
+  terms <- choose_interactions(add_jumps(half, jumps), cores = 1)$term
+  train <- add_jumps(parts$train, jumps)
+  test <- add_jumps(parts$test, jumps)
+  formulas <- list(original = baseline_formula(), steps = jump_formula(), full = jump_formula(terms))
+  scores <- unlist(lapply(formulas, function(f) {
+    score(test$minutes, predict(lm(f, train), test))[c("r2", "mae")]
+  }))
+  names(scores) <- sub("(.*)\\.(.*)", "\\2_\\1", names(scores))
+  data.frame(seed = seed, as.list(jumps), interactions = paste(sort(terms), collapse = " + "),
+             as.list(scores))
 }
 
 # Estimates with 95% intervals that stay valid when the spread of the errors varies.
