@@ -1,0 +1,9 @@
+name: Idea
+description: Suggest an improvement to the analysis, the demo or the code
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you change, and what would it help with?
+    validations:
+      required: true
