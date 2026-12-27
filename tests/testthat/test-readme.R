@@ -80,3 +80,17 @@ test_that("the README shows one picture, and it exists", {
   expect_length(files, 1)
   expect_true(all(file.exists(file.path(root, files))))
 })
+
+test_that("every link inside the repository leads to a file", {
+  for (page in c("README.md", "report/README.md")) {
+    text <- paste(readLines(file.path(root, page), warn = FALSE), collapse = "\n")
+    found <- c(regmatches(text, gregexpr("(?<=\\]\\()(?!http|#)[^)#]+", text, perl = TRUE))[[1]],
+               regmatches(text, gregexpr("(?<=src=\")(?!http)[^\"]+", text, perl = TRUE))[[1]])
+    expect_gt(length(found), 1)
+    for (link in found) {
+      expect_true(file.exists(file.path(root, dirname(page), link)), info = paste(page, link))
+    }
+    # The website exists only while the repository is public, so nothing may depend on it yet.
+    expect_false(grepl("esammostafa9-cloud.github.io", text, fixed = TRUE), info = page)
+  }
+})

@@ -104,8 +104,8 @@ lowest <- robust_table(lm(update(jump_formula(interactions$term), . ~ . + below_
 save_table(lowest[lowest$term == "below_4TRUE", ], "lowest_ratings.csv")
 
 # 6. Write the demo's data, draw the charts and render the report.
-dir.create("docs/demo", showWarnings = FALSE, recursive = TRUE)
-write_demo("docs/demo/data.js", test, baseline, final, jumps,
+dir.create("docs", showWarnings = FALSE)
+write_demo("docs/data.js", test, baseline, final, jumps,
            c(baseline = scores$mae[1], final = scores$mae[3]))
 dir.create("figures", showWarnings = FALSE)
 save_chart <- function(plot, name, height = 4.5) {
@@ -113,8 +113,8 @@ save_chart <- function(plot, name, height = 4.5) {
 }
 save_chart(plot_age_jump(train, baseline), "age_jump.png")
 save_chart(plot_effects(effects), "effects.png", 5.5)
-if (file.exists("report/index.qmd") && nzchar(Sys.which("quarto"))) {
-  status <- system2("quarto", c("render", "report/index.qmd", "--output-dir", "../docs", "--quiet"))
+if (file.exists("report/report.qmd") && nzchar(Sys.which("quarto"))) {
+  status <- system2("quarto", c("render", "report/report.qmd", "--quiet"))
   if (status != 0) stop("The report did not render.", call. = FALSE)
 }
-message("Done. See results/, figures/ and docs/index.html.")
+message("Done. See results/, figures/ and report/README.md.")
