@@ -1,55 +1,61 @@
-# Food delivery time: a model re-examined
+<div align="center">
+
+# Food Delivery Time
+
+**A regression model that explains 76% of the variation in food delivery times, and shows what adds the minutes.**
 
 [![tests](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/tests.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/tests.yml)
 [![security](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/security.yml)
 [![R 4.6.1](https://img.shields.io/badge/R-4.6.1-276dc3.svg)](Dockerfile)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-A delivery-time model from university explained 60% of the variation, and its residual plot was read as fine. I went back, found what was behind a small bend in that plot, and fixed it. The corrected model explains 76%.
+[Results](#results) · [Demo](#demo) · [Run it](#run-it) · [Data and licence](#data-and-licence)
 
-![The demo page. Dots show the real average delivery time at each courier age: flat until 29, then a jump at 30. The original model draws a slope through the jump, and the corrected model follows it. The weather and the variable then change, and the same thing happens for distance and rating.](docs/demo/demo.gif)
+![The demo page. Dots show the real average delivery time at each courier age: flat until 29, then a jump at 30. The final model follows the jump, while a straight line cuts through it. The weather and the variable then change, and the same thing happens for distance and rating.](docs/demo/demo.gif)
 
-**[Try the demo](https://esammostafa9-cloud.github.io/food-delivery-time/demo/)** · **[Read the full report](https://esammostafa9-cloud.github.io/food-delivery-time/)**
+</div>
 
-## Results
+<h2 align="center">Results</h2>
 
-Every model was trained on the same 32,282 orders and scored on the same 8,071 held-out orders.
+The model was trained on 32,282 orders and scored on 8,071 held-out orders. Its predictions are off by 3.6 minutes on average.
+
+<div align="center">
 
 | Model | R² | RMSE (min) | MAE (min) |
 |---|---|---|---|
-| Original model | 0.596 | 5.93 | 4.74 |
-| With jumps | 0.664 | 5.41 | 4.32 |
-| **With jumps and interactions** | 0.765 | 4.53 | 3.62 |
-| Random forest, for comparison | 0.833 | 3.82 | 3.09 |
+| **Final model** | 0.765 | 4.53 | 3.62 |
+| Linear baseline | 0.596 | 5.93 | 4.74 |
+| Random forest | 0.833 | 3.82 | 3.09 |
 
-The corrected model is still a linear regression, so its effects can be read directly. The report shows the main ones for each kind of weather. The forest shows there is more to find.
+</div>
 
-## What went wrong
+The baseline is a plain linear regression on the same variables. The random forest marks how far a model nobody can read gets on them. The final model closes most of the gap and is still a regression, so every effect can be looked up.
 
-**Three slopes were really steps.** The original model said each year of courier age adds 0.39 minutes. In the data, age makes no difference until 30, and from then on deliveries take 4.9 minutes longer. Orders beyond about 9.5 km take 4.7 minutes longer, and couriers rated below 4.5 take 6.2 minutes longer. These are averages, adjusted for the other variables.
+<h2 align="center">What adds the minutes</h2>
 
-**The usual residual plot only hinted at it.** Errors plotted against predictions show a mild bend that is easy to dismiss. The same errors plotted against one variable show exactly where the model breaks:
+**Delivery time jumps. It doesn't climb.** Distance, courier age and rating each make almost no difference until a certain point, and then add several minutes at once:
 
-![The original model's average error, seen two ways. Against predicted minutes it traces a shallow curve. Against courier age it falls steadily to about minus 2.4 minutes at 29, jumps to plus 1.9 at 30, then falls again.](figures/residuals.png)
+<div align="center">
 
-**Weather changes the size of the other effects.** The step at age 30 is 2.7 minutes in sunny weather and 7.9 in windy weather. The original model gave each kind of weather one fixed cost.
+| Orders | Average extra time |
+|---|---|
+| Courier rated below 4.5 | 6.2 minutes |
+| Courier aged 30 or over | 4.9 minutes |
+| Distance beyond about 9.5 km | 4.7 minutes |
 
-## Why I trust the result
+</div>
 
-- **It isn't a lucky split.** I repeated the whole search on 50 other random splits. Every one found the same three steps. The original model explained 58% to 61% of the variation, and the corrected one 76% to 78%.
-- **The comparison starts from the right place.** The run stops unless it first reproduces the original model's scores to four decimals.
-- **Finding and measuring are separate.** The steps were found on one half of the training orders and measured on the other. The report lists what that can't rule out.
-- **The main numbers are tested.** Tests compare this README's main figures with the result tables, and the demo's predictions and headlines with R's.
+**Weather changes the size of each jump.** The one at age 30 is 2.7 minutes in sunny weather and 7.9 in windy weather. The final model gives each kind of weather its own effects.
 
-## The data looks synthetic
+**It isn't a lucky split.** I repeated the whole search on 50 other random splits. Every one found the same three jumps, and the final model explained 76% to 78% of the variation.
 
-The dataset is popular on Kaggle, and it shows strong signs of being synthetic. Once flipped signs are corrected, all 45,593 customers are exactly as many degrees north of their restaurant as east of it. Orders in the same city at the same minute share the same weather no more often than chance.
+<h2 align="center">Demo</h2>
 
-So treat this as a study of how a model can look fine and still be wrong. It says little about real deliveries.
+The page in the recording lets you explore each variable and try the model on an order of your own. It is plain HTML, CSS and JavaScript, so after cloning, open `docs/demo/index.html` in any browser.
 
-## Run it
+<h2 align="center">Run it</h2>
 
-You need [Docker](https://www.docker.com/) and the data file, which I don't include because its licence is unclear. [data/README.md](data/README.md) says where to get it.
+You need [Docker](https://www.docker.com/) and the data file. [data/README.md](data/README.md) says where to get it.
 
 ```
 git clone https://github.com/esammostafa9-cloud/food-delivery-time.git
@@ -58,34 +64,42 @@ docker build -t food-delivery-time .
 docker run --rm -v "${PWD}:/work" food-delivery-time
 ```
 
-The last command rebuilds the charts, the report, the demo's data and every table except the 50 repeats, in under a minute on my laptop. On Windows, use PowerShell. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
+The last command rebuilds the tables, the charts, the report and the demo's data in under a minute on my laptop. On Windows, use PowerShell. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
 
-The tests use made-up orders, so they run without the data:
+Two more commands. The tests use made-up orders, so they need no data. The 50 repeats take a minute or two:
 
 ```
 docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/testthat.R
-```
-
-The 50 repeats take a minute or two:
-
-```
 docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
 ```
 
-## Find your way around
+<h2 align="center">How it works</h2>
+
+1. **Clean.** `R/data.R` turns 45,593 raw orders into 40,353 usable ones.
+2. **Find the jumps.** `R/models.R` searches one half of the training orders for the best jump in each variable, then for pairs of variables that work together.
+3. **Measure them.** The other half, which the search never saw, gives the size of each effect and its 95% interval.
+4. **Test.** All models are scored on the same held-out orders. The tests also check this page's numbers against the result tables.
+
+<div align="center">
 
 | Path | What it holds |
 |---|---|
 | `run.R` | The whole analysis, in order |
 | `stability.R` | The 50 repeats on other random splits |
-| `R/` | Cleaning, checks, models, charts and the demo's data |
+| `R/` | Cleaning, models, checks, charts and the demo's data |
 | `results/`, `figures/` | The tables and charts those scripts write |
-| `report/index.qmd` | The report, rendered to `docs/index.html` |
-| `docs/demo/` | The demo: plain HTML, CSS and JavaScript, no libraries |
+| `report/` | The full report |
+| `docs/demo/` | The demo page |
 | `tests/` | Tests and lint, run on every pull request with the security scans |
 
-## Credits
+</div>
 
-This project grew out of a university group assignment. The code, corrected analysis and report in this repository are my own later rebuild.
+<h2 align="center">Limits</h2>
 
-Data: [Food Delivery Dataset](https://www.kaggle.com/datasets/gauravmalik26/food-delivery-dataset) by Gaurav Malik on Kaggle. The code is under the [MIT licence](LICENSE), which does not cover the data.
+The dataset shows strong signs of being synthetic. Once flipped signs are corrected, all 45,593 customers are exactly as many degrees north of their restaurant as east of it, and orders in the same city at the same minute share the same weather no more often than chance. So the jumps may describe how the file was made. Don't use them to make decisions about real couriers.
+
+<h2 align="center">Data and licence</h2>
+
+Gaurav Malik, [Food Delivery Dataset](https://www.kaggle.com/datasets/gauravmalik26/food-delivery-dataset), Kaggle, 2022. Kaggle lists its licence as "Other (specified in description)" and the description doesn't give one, so this repository links to the data and doesn't include it.
+
+The code is under the [MIT licence](LICENSE), which does not cover the data.

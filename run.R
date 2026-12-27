@@ -13,7 +13,7 @@ parts <- split_rows(orders)
 train <- parts$train
 test <- parts$test
 
-# 1. Reproduce the original model.
+# 1. Fit a plain linear regression as the baseline.
 baseline <- lm(baseline_formula(), train)
 baseline_scores <- score(test$minutes, predict(baseline, test))
 check_baseline(summary(baseline)$r.squared, baseline_scores)
@@ -21,9 +21,9 @@ save_table(data.frame(
   measure = c("rows_raw", "rows_valid_gps", "rows_final", "train_r2", "test_r2", "test_rmse", "test_mae"),
   value = c(attr(orders, "rows"), summary(baseline)$r.squared, baseline_scores)
 ), "baseline.csv")
-message("Baseline reproduced.")
+message("Baseline fitted.")
 
-# 2. Find what the original checks missed.
+# 2. Look for shapes a straight line misses.
 save_table(lack_of_fit(train), "lack_of_fit.csv")
 spread <- breusch_pagan(baseline)
 save_table(data.frame(test = "breusch_pagan", statistic = spread[["statistic"]], p = spread[["p"]]),
@@ -43,7 +43,7 @@ half_a$fold <- sample(rep(1:5, length.out = nrow(half_a)))
 jumps <- find_jumps(half_a)
 message("Jumps found at: ", paste(names(jumps), jumps, collapse = ", "))
 
-# 3. Correct the model.
+# 3. Build the final model.
 half_a <- add_jumps(half_a, jumps)
 half_b <- add_jumps(half_b, jumps)
 interactions <- choose_interactions(half_a)
@@ -60,12 +60,12 @@ train <- add_jumps(train, jumps)
 test <- add_jumps(test, jumps)
 forest <- ranger::ranger(baseline_formula(), train, num.trees = 500, seed = 66806,
                          num.threads = min(4, parallel::detectCores()))
-corrected <- lm(jump_formula(interactions$term), train)
+final <- lm(jump_formula(interactions$term), train)
 predictions <- list(
-  "Original model" = predict(baseline, test),
-  "With jumps" = predict(lm(jump_formula(), train), test),
-  "With jumps and interactions" = predict(corrected, test),
-  "Random forest (yardstick)" = predict(forest, test)$predictions
+  "Linear baseline" = predict(baseline, test),
+  "Baseline with jumps" = predict(lm(jump_formula(), train), test),
+  "Final model" = predict(final, test),
+  "Random forest" = predict(forest, test)$predictions
 )
 scores <- data.frame(model = names(predictions),
                      t(vapply(predictions, function(p) score(test$minutes, p), numeric(3))))
@@ -91,8 +91,8 @@ save_table(data.frame(
   without_filled_rows = find_jumps(half_a[rownames(half_a) %in% no_gaps, ])
 ), "jumps.csv")
 
-# What the original model claimed, and what is left of its slopes once the jumps are in.
-save_table(robust_table(baseline), "original_effects.csv")
+# The baseline's slopes, and what is left of them once the steps are in.
+save_table(robust_table(baseline), "baseline_effects.csv")
 # The interactions stay in: the lowest ratings occur only in sunny weather, where a low rating
 # costs far more, and without the interactions that would pass for a slope in the rating.
 slopes <- robust_table(lm(jump_formula(c(interactions$term, "km", "age", "rating")), half_b))
@@ -105,16 +105,13 @@ save_table(lowest[lowest$term == "below_4TRUE", ], "lowest_ratings.csv")
 
 # 6. Write the demo's data, draw the charts and render the report.
 dir.create("docs/demo", showWarnings = FALSE, recursive = TRUE)
-write_demo("docs/demo/data.js", test, baseline, corrected, jumps,
-           c(original = scores$mae[1], corrected = scores$mae[3]))
+write_demo("docs/demo/data.js", test, baseline, final, jumps,
+           c(baseline = scores$mae[1], final = scores$mae[3]))
 dir.create("figures", showWarnings = FALSE)
 save_chart <- function(plot, name, height = 4.5) {
   ggsave(file.path("figures", name), plot, width = 8, height = height, dpi = 160)
 }
 save_chart(plot_age_jump(train, baseline), "age_jump.png")
-save_chart(plot_two_views(baseline, train), "residuals.png", 4)
-save_chart(plot_scores(scores), "scores.png", 3.2)
-save_chart(plot_offsets(raw), "offsets.png", 6)
 save_chart(plot_effects(effects), "effects.png", 5.5)
 if (file.exists("report/index.qmd") && nzchar(Sys.which("quarto"))) {
   status <- system2("quarto", c("render", "report/index.qmd", "--output-dir", "../docs", "--quiet"))

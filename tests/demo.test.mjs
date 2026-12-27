@@ -13,7 +13,7 @@ const { DEMO, predict, headline } = page.window;
 test("both models give the same minutes as R", () => {
   assert.ok(DEMO.checks.length >= 50);
   for (const order of DEMO.checks) {
-    for (const model of ["original", "corrected"]) {
+    for (const model of ["baseline", "final"]) {
       const minutes = predict(DEMO.models[model], order, DEMO.jumps);
       assert.ok(Math.abs(minutes - order[model]) < 0.001, `${model}: ${minutes} is not ${order[model]}`);
     }
