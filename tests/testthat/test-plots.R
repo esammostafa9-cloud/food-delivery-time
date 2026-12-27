@@ -14,6 +14,8 @@ test_that("the lead chart draws the baseline's own slope", {
 })
 
 test_that("the effects chart draws from the result table", {
-  builds(plot_effects(data.frame(term = c("farTRUE", "olderTRUE"), estimate = c(4, 5),
-                                 low = c(3, 4), high = c(5, 6))))
+  p <- plot_effects(data.frame(term = c("farTRUE", "olderTRUE"), estimate = c(4, 5),
+                               low = c(3, 4), high = c(5, 6)), c(km = 9.5, age = 30, rating = 4.5))
+  builds(p)
+  expect_setequal(p$data$label, c("Distance beyond 9.5 km", "Courier aged 30 or over"))
 })

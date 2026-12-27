@@ -107,9 +107,6 @@ The random forest \[3\] is there to show how much is left. It beats the
 final model, so some structure is still missing. I stopped here because
 a table of effects is easier to question than a forest.
 
-You can try the model yourself on a small interactive page: open
-`docs/index.html` in a browser.
-
 ## Is it a lucky split?
 
 All of this rests on one random split of the orders. So I repeated the

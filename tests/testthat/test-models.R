@@ -153,3 +153,8 @@ test_that("the harder splits keep later dates, couriers and cities out of traini
   expect_length(shared(from$Delivery_person_ID, splits[["Unseen couriers"]]), 0)
   expect_length(shared(substr(from$Delivery_person_ID, 1, 5), splits[["Unseen cities"]]), 0)
 })
+
+test_that("share_within counts errors in both directions, up to and including the limit", {
+  expect_equal(share_within(c(10, 20, 30, 40), c(15, 14, 30, 60), c(5, 10)),
+               c(within_5 = 0.5, within_10 = 0.75))
+})

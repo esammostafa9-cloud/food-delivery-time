@@ -63,31 +63,55 @@ test_that("the weather example in the README matches the results", {
                     readme(), fixed = TRUE))
 })
 
-test_that("the claims about other random splits match the results", {
+test_that("the table of tests matches the results", {
   runs <- result("stability.csv")
-  jumps <- result("jumps.csv")
-  text <- readme()
-  expect_true(all(runs$km == jumps$jump_at[1] & runs$age == jumps$jump_at[2] &
-                    runs$rating == jumps$jump_at[3]))
-  expect_true(grepl(sprintf("on %d other random splits", nrow(runs)), text, fixed = TRUE))
-  span <- function(x) sprintf("%.0f%% to %.0f%%", 100 * min(x), 100 * max(x))
-  expect_true(grepl(span(runs$r2_full), text, fixed = TRUE))
-})
-
-test_that("the claims about the harder tests match the results", {
   hard <- result("hard_splits.csv")
-  share <- sprintf("%.0f%%", 100 * setNames(hard$r2_full, hard$test))
-  names(share) <- hard$test
-  text <- readme()
-  expect_true(grepl(paste("tested on later ones, it explains", share[["Later dates"]]), text, fixed = TRUE))
-  expect_true(grepl(sprintf("couriers it never saw it explains %s, and on cities it never saw %s",
-                            share[["Unseen couriers"]], share[["Unseen cities"]]), text, fixed = TRUE))
+  jumps <- result("jumps.csv")
+  for (r in list(runs, hard)) {
+    expect_true(all(r$km == jumps$jump_at[1] & r$age == jumps$jump_at[2] & r$rating == jumps$jump_at[3]))
+  }
+  percent <- function(x) sprintf("%.0f%%", 100 * x)
+  scores <- result("scores.csv")
+  row <- function(name, r2) paste0("| ", name, " | ", paste(unique(percent(r2)), collapse = " to "), " |")
+  for (line in c(row("Orders held out at random", scores$r2[scores$model == "Final model"]),
+                 row(paste(nrow(runs), "other random splits"), range(runs$r2_full)),
+                 row("Later dates only", hard$r2_full[hard$test == "Later dates"]),
+                 row("Couriers it never saw", hard$r2_full[hard$test == "Unseen couriers"]),
+                 row("Cities it never saw", hard$r2_full[hard$test == "Unseen cities"]))) {
+    expect_true(grepl(line, readme(), fixed = TRUE), info = line)
+  }
 })
 
-test_that("the README shows one picture, and it exists", {
+test_that("the story of the problem and the solution matches the results", {
+  scores <- result("scores.csv")
+  row <- function(name) scores[scores$model == name, ]
+  line <- row("Linear baseline")
+  final <- row("Final model")
+  forest <- row("Random forest")
+  near <- result("error_sizes.csv")
+  near <- near[near$model == "Final model", ]
+  effects <- result("effects.csv")
+  minutes <- function(term) sprintf("%.1f", effects$estimate[effects$term == term])
+  kept <- result("interactions.csv")
+  for (phrase in c(sprintf("explained %.0f%% of the variation and was off by %.1f minutes",
+                           100 * line$r2, line$mae),
+                   sprintf("cuts the average error by %.0f%%", 100 * (1 - final$mae / line$mae)),
+                   sprintf("closes %.0f%% of the gap", 100 * (final$r2 - line$r2) / (forest$r2 - line$r2)),
+                   sprintf("%.0f%% of its predictions land within 5 minutes", 100 * near$within_5),
+                   sprintf("%.0f%% within 10", 100 * near$within_10),
+                   sprintf("festival day adds %s minutes", minutes("festivalYes")),
+                   sprintf("three extra orders %s", minutes("extra_f3")),
+                   sprintf("tested %d pairs", choose(8, 2)),
+                   paste("kept the", c("one", "two", "three", "four")[nrow(kept) - 1]))) {
+    expect_true(grepl(phrase, readme(), fixed = TRUE), info = phrase)
+  }
+  expect_true(all(grepl("weather", kept$term[-1])))  # "All four involve the weather"
+})
+
+test_that("the README shows two pictures, and they exist", {
   pictures <- regmatches(readme(), gregexpr("!\\[[^]]+\\]\\((?!http)[^)]+\\)", readme(), perl = TRUE))[[1]]
   files <- sub(".*\\((.*)\\)$", "\\1", pictures)
-  expect_length(files, 1)
+  expect_length(files, 2)
   expect_true(all(file.exists(file.path(root, files))))
 })
 

@@ -1,0 +1,5 @@
+"model","within_5","within_10"
+"Linear baseline",0.598191,0.910916
+"Baseline with jumps",0.638087,0.943749
+"Final model",0.731012,0.9746
+"Random forest",0.815017,0.991451

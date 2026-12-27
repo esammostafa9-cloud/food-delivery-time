@@ -38,17 +38,20 @@ plot_age_jump <- function(d, model) {
 }
 
 EFFECT_LABELS <- c(
-  farTRUE = "Distance: beyond the jump", olderTRUE = "Courier age: past the jump",
-  low_ratingTRUE = "Courier rating: below the jump", condition_f1 = "Vehicle condition 1 vs 0",
+  farTRUE = "Distance beyond %s km", olderTRUE = "Courier aged %s or over",
+  low_ratingTRUE = "Courier rated below %s", condition_f1 = "Vehicle condition 1 vs 0",
   condition_f2 = "Vehicle condition 2 vs 0", extra_f1 = "1 extra order", extra_f2 = "2 extra orders",
   extra_f3 = "3 extra orders", trafficMedium = "Medium traffic vs low", trafficHigh = "High traffic vs low",
   trafficJam = "Traffic jam vs low", festivalYes = "Festival day",
   vehiclescooter = "Scooter vs motorcycle", vehicleelectric_scooter = "Electric scooter vs motorcycle"
 )
 
-plot_effects <- function(effects) {
-  shown <- effects[effects$term %in% names(EFFECT_LABELS), ]
-  shown$label <- reorder(EFFECT_LABELS[shown$term], shown$estimate)
+plot_effects <- function(effects, jumps) {
+  labels <- EFFECT_LABELS
+  at <- c("farTRUE", "olderTRUE", "low_ratingTRUE")
+  labels[at] <- mapply(sprintf, labels[at], jumps[c("km", "age", "rating")])
+  shown <- effects[effects$term %in% names(labels), ]
+  shown$label <- reorder(labels[shown$term], shown$estimate)
   ggplot(shown, aes(estimate, label)) +
     geom_vline(xintercept = 0, colour = MUTED, linewidth = 0.4) +
     geom_linerange(aes(xmin = low, xmax = high), colour = BLUE, linewidth = 1) +

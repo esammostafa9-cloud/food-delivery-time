@@ -6,9 +6,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The README, report and demo are built around the final model, with a plain linear regression as the baseline.
+- The README and report are built around the final model, with a plain linear regression as the baseline.
 - The report is now Markdown, so it opens directly on GitHub.
-- The demo moved to `docs/`, and three charts that repeated a table are gone.
+- The README now explains the problem, how the project solves it and how the result was tested.
+
+### Removed
+
+- The interactive demo, and three charts that repeated a table.
 
 ### Fixed
 

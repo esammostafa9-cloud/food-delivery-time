@@ -21,5 +21,4 @@ Because the terms are unclear, the repository holds only a link, tables of avera
 | Robust standard errors | [sandwich](https://sandwich.R-Forge.R-project.org/) | GPL-2 or GPL-3 |
 | Random forest | [ranger](https://imbs-hl.github.io/ranger/) | GPL-3 |
 | Report tables | [knitr](https://yihui.org/knitr/) | GPL |
-| The demo's data file | [jsonlite](https://github.com/jeroen/jsonlite) | MIT |
 | Tests and lint | [testthat](https://testthat.r-lib.org/), [lintr](https://lintr.r-lib.org/) | MIT |

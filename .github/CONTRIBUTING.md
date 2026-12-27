@@ -10,9 +10,8 @@ Corrections and ideas are welcome. For anything bigger than a small fix, please 
    ```
    docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/testthat.R
    docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/lint.R
-   node --test "tests/*.test.mjs"
    ```
 
-5. If a result changes, run `run.R` and `stability.R` and commit the new files in `results/`, `figures/`, `report/` and `docs/`. The tests compare the README with them.
+5. If a result changes, run `run.R` and `stability.R` and commit the new files in `results/`, `figures/` and `report/`. The tests compare the README with them.
 
 Never commit the Kaggle data. Its licence is unclear, and a test fails if it is added.
