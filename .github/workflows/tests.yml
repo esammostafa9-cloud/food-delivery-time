@@ -3,9 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
-# A newer push replaces a run that is still going.
+# In a pull request, a newer push replaces a run that is still going. On main, every commit is checked.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
