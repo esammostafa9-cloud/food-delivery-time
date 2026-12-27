@@ -6,7 +6,7 @@ test_that("nothing private is in the repository", {
   expect_gt(length(files), 10)  # an empty list would make this test pass without checking
   expect_length(grep("^data/.*\\.csv$|\\.RData$|\\.Rhistory$|\\.pdf$", files, value = TRUE), 0)
 
-  private <- c(student_id = "(?<![0-9A-Za-z.])03\\d{5}(?![0-9A-Za-z])",
+  private <- c(personal_id = "(?<![0-9A-Za-z.])03\\d{5}(?![0-9A-Za-z])",
                local_path = "[Cc]:[/\\\\]+Users",
                email = "[A-Za-z0-9._]+@(gmail|outlook|hotmail|yahoo)\\.")
   # This file holds the patterns, so it would always match itself.

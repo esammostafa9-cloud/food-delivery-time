@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>The step the line missed</title>
-<meta name="description" content="An interactive look at a delivery-time regression that drew slopes where the data has steps.">
+<title>What slows a food delivery?</title>
+<meta name="description" content="An interactive look at what goes with a slow food delivery, and a model that explains it.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
 <main>
 <header>
-  <h1>The step the line missed</h1>
-  <p>A regression said deliveries get a little slower with every year of a courier's age. The data says nothing happens until 30. Pick a variable and a kind of weather to see where the original model goes wrong.</p>
+  <h1>What slows a food delivery?</h1>
+  <p>Delivery time doesn't climb smoothly with distance, courier age or rating. It jumps. Pick a variable and a kind of weather to see where, and how closely the final model follows.</p>
 </header>
 
 <section aria-labelledby="finding">
@@ -32,20 +32,20 @@
   <h2 id="finding" aria-live="polite"></h2>
   <ul class="legend">
     <li><i class="dot"></i>What happened</li>
-    <li><i class="line original"></i>Original model</li>
-    <li><i class="line corrected"></i>Corrected model</li>
+    <li><i class="line final"></i>Final model</li>
+    <li><i class="line baseline"></i>Straight-line baseline</li>
   </ul>
   <div id="plot" tabindex="0" role="img" aria-describedby="readout"></div>
   <p id="readout" class="readout" aria-live="polite"></p>
   <details>
     <summary>Show the numbers as a table</summary>
-    <div class="scroll"><table id="numbers"><thead><tr><th></th><th>Orders</th><th>Actual</th><th>Original</th><th>Corrected</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="numbers"><thead><tr><th></th><th>Orders</th><th>Actual</th><th>Baseline</th><th>Final model</th></tr></thead><tbody></tbody></table></div>
   </details>
 </section>
 
 <section class="try" aria-labelledby="try-title">
   <h2 id="try-title">Try one order</h2>
-  <p>Both models estimate the same made-up order. Cross a step and watch which one notices.</p>
+  <p>Set up an order and see how long it should take. Cross a jump and compare the final model with the straight-line baseline.</p>
   <div class="split">
     <form id="order">
       <label class="field">Courier age <output for="o-age"></output><input id="o-age" name="age" type="range" min="20" max="39" step="1" value="29"></label>
@@ -56,8 +56,8 @@
       <label class="field">Other orders carried <select id="o-extra" name="extra_orders"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
     </form>
     <div class="answers" aria-live="polite">
-      <div class="answer original"><h3>Original model</h3><p><b id="a-original"></b> min</p><div class="bar"><i></i></div><small></small></div>
-      <div class="answer corrected"><h3>Corrected model</h3><p><b id="a-corrected"></b> min</p><div class="bar"><i></i></div><small></small></div>
+      <div class="answer final"><h3>Final model</h3><p><b id="a-final"></b> min</p><div class="bar"><i></i></div><small></small></div>
+      <div class="answer baseline"><h3>Straight-line baseline</h3><p><b id="a-baseline"></b> min</p><div class="bar"><i></i></div><small></small></div>
       <p id="gap"></p>
     </div>
   </div>
@@ -65,7 +65,7 @@
 </section>
 
 <footer>
-  <p>The averages come from <span id="orders"></span> orders that neither model was trained on. Values with fewer than 20 orders are averaged with their neighbours. The gaps compare plain averages, so they differ from the adjusted effects in the report. The dataset looks synthetic, so this is a lesson about models, not about real couriers.</p>
+  <p>The averages come from <span id="orders"></span> orders that neither model was trained on. Values with fewer than 20 orders are averaged with their neighbours. The gaps compare plain averages, so they differ from the adjusted effects in the report. The dataset looks synthetic, so it says little about real couriers.</p>
   <p><a href="../index.html">Read the full report</a> · <a href="https://github.com/esammostafa9-cloud/food-delivery-time">See the code</a></p>
 </footer>
 </main>

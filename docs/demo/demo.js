@@ -46,7 +46,7 @@ if (typeof document !== "undefined") {
     rating: { axis: "Courier rating", tick: 0.5, at: (x) => `At a rating of ${x.toFixed(1)}`, show: (x) => x.toFixed(1) },
     km: { axis: "Distance (km)", tick: 5, at: (x) => `At about ${Math.round(x)} km`, show: (x) => String(Math.round(x)) },
   };
-  const SERIES = ["original", "corrected"];
+  const SERIES = ["baseline", "final"];
   const WEATHERS = [...new Set(DEMO.profiles.age.map((p) => p.weather))];
   const min = (x) => x.toFixed(1);
 
@@ -75,7 +75,7 @@ if (typeof document !== "undefined") {
     const height = $("plot").clientHeight;
     const box = { left: 40, right: width - 14, top: 14, bottom: height - 46 };
     const xs = all.map((p) => p.x);
-    const ys = all.flatMap((p) => [p.actual, p.original, p.corrected]);
+    const ys = all.flatMap((p) => [p.actual, p.baseline, p.final]);
     const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
     const [y0, y1] = [Math.floor(Math.min(...ys) / 5) * 5, Math.ceil(Math.max(...ys) / 5) * 5];
     toX = (x) => box.left + 10 + ((x - x0) / (x1 - x0)) * (box.right - box.left - 20);
@@ -115,12 +115,12 @@ if (typeof document !== "undefined") {
     const here = shown.find((p) => p.x === state.at);
     $("finding").textContent = headline(DEMO, state.variable, state.weather);
     $("readout").textContent = `${variable.at(here.x)}, deliveries took ${min(here.actual)} minutes on average. ` +
-      `The original model says ${min(here.original)} and the corrected one ${min(here.corrected)}.`;
+      `The straight-line baseline says ${min(here.baseline)} and the final model ${min(here.final)}.`;
     $("plot").setAttribute("aria-label", `Average delivery time by ${variable.axis.toLowerCase()}. Use the arrow keys to move between points.`);
     $("numbers").tHead.rows[0].cells[0].textContent = variable.axis;
     $("numbers").tBodies[0].replaceChildren(...shown.map((p) => {
       const row = document.createElement("tr");
-      for (const value of [variable.show(p.x), p.n.toLocaleString("en"), min(p.actual), min(p.original), min(p.corrected)]) {
+      for (const value of [variable.show(p.x), p.n.toLocaleString("en"), min(p.actual), min(p.baseline), min(p.final)]) {
         row.insertCell().textContent = value;
       }
       return row;
@@ -166,9 +166,9 @@ if (typeof document !== "undefined") {
       card.querySelector("i").style.width = `${Math.max(2, Math.min(100, (minutes[name] / 60) * 100))}%`;
       card.querySelector("small").textContent = `Off by ${min(DEMO.mae[name])} minutes on average`;
     }
-    const gap = Math.round(minutes.corrected) - Math.round(minutes.original);
+    const gap = Math.round(minutes.final) - Math.round(minutes.baseline);
     $("gap").textContent = gap === 0 ? "Here the two models agree." :
-      `The corrected model expects ${Math.abs(gap)} ${Math.abs(gap) === 1 ? "minute" : "minutes"} ${gap > 0 ? "more" : "less"}.`;
+      `The final model expects ${Math.abs(gap)} ${Math.abs(gap) === 1 ? "minute" : "minutes"} ${gap > 0 ? "more" : "less"}.`;
   }
   $("order").addEventListener("input", price);
   $("order").addEventListener("submit", (event) => event.preventDefault());

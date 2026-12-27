@@ -32,19 +32,19 @@ select { display: block; width: 100%; min-width: 170px; min-height: 44px; margin
 .legend li { display: flex; align-items: center; gap: 8px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
 .line { width: 22px; height: 3px; border-radius: 2px; }
-.line.original, .answer.original .bar i { background: var(--orange); }
-.line.corrected, .answer.corrected .bar i { background: var(--blue); }
+.line.baseline, .answer.baseline .bar i { background: var(--orange); }
+.line.final, .answer.final .bar i { background: var(--blue); }
 #plot { height: clamp(300px, 44vw, 420px); cursor: crosshair; touch-action: pan-y; border-radius: 4px; }
 #plot svg { display: block; width: 100%; height: 100%; }
 #plot text { fill: var(--muted); font-size: 14px; }
 .grid { stroke: var(--rule); }
 .guide { stroke: var(--muted); }
-.s-original, .s-corrected { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.s-original { stroke: var(--orange); }
-.s-corrected { stroke: var(--blue); }
+.s-baseline, .s-final { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.s-baseline { stroke: var(--orange); }
+.s-final { stroke: var(--blue); }
 .s-actual { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
-.on-original { fill: var(--orange); stroke: var(--bg); stroke-width: 2; }
-.on-corrected { fill: var(--blue); stroke: var(--bg); stroke-width: 2; }
+.on-baseline { fill: var(--orange); stroke: var(--bg); stroke-width: 2; }
+.on-final { fill: var(--blue); stroke: var(--bg); stroke-width: 2; }
 .readout { min-height: 3.1em; margin-top: 10px; font-variant-numeric: tabular-nums; }
 summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--muted); }
 .scroll { overflow-x: auto; }

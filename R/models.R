@@ -18,14 +18,15 @@ score <- function(actual, predicted) {
     mae = mean(abs(error)))
 }
 
-# The published numbers. If the rebuild drifts from them, nothing after it is a fair comparison.
+# The baseline's known scores. If a change to the cleaning or the split moves them, every
+# comparison after it moves too, so stop and make that change a deliberate one.
 BASELINE <- c(train_r2 = 0.5981, r2 = 0.5963, rmse = 5.9328, mae = 4.7376)
 
 check_baseline <- function(train_r2, test_scores) {
   actual <- round(c(train_r2 = train_r2, test_scores[c("r2", "rmse", "mae")]), 4)
   if (!isTRUE(all.equal(actual, BASELINE, tolerance = 1e-9))) {
     show <- function(x) paste(names(x), sprintf("%.4f", x), collapse = ", ")
-    stop("Baseline not reproduced. Expected ", show(BASELINE), "; got ", show(actual), ".", call. = FALSE)
+    stop("The baseline scores changed. Expected ", show(BASELINE), "; got ", show(actual), ".", call. = FALSE)
   }
   invisible(TRUE)
 }
@@ -126,7 +127,7 @@ repeat_analysis <- function(orders, seed) {
   terms <- choose_interactions(add_jumps(half, jumps), cores = 1)$term
   train <- add_jumps(parts$train, jumps)
   test <- add_jumps(parts$test, jumps)
-  formulas <- list(original = baseline_formula(), steps = jump_formula(), full = jump_formula(terms))
+  formulas <- list(baseline = baseline_formula(), steps = jump_formula(), full = jump_formula(terms))
   scores <- unlist(lapply(formulas, function(f) {
     score(test$minutes, predict(lm(f, train), test))[c("r2", "mae")]
   }))

@@ -1,4 +1,4 @@
-"seed","km","age","rating","interactions","r2_original","mae_original","r2_steps","mae_steps","r2_full","mae_full"
+"seed","km","age","rating","interactions","r2_baseline","mae_baseline","r2_steps","mae_steps","r2_full","mae_full"
 1,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.599505,4.75912,0.668611,4.32214,0.772584,3.58527
 2,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.606723,4.68939,0.676804,4.26407,0.771155,3.59451
 3,9.5,30,4.5,"far:weather + traffic:weather + weather:low_rating + weather:older",0.596017,4.7952,0.660967,4.39305,0.761629,3.67469

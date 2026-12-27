@@ -133,7 +133,7 @@ test_that("repeating the analysis finds planted steps and reports every score", 
   once <- repeat_analysis(d, 1)
   expect_equal(once$age, 30)
   expect_equal(once$rating, 4.5)
-  expect_gt(once$r2_steps, once$r2_original)
+  expect_gt(once$r2_steps, once$r2_baseline)
   expect_equal(once, repeat_analysis(d, 1))
   expect_false(identical(once$r2_steps, repeat_analysis(d, 2)$r2_steps))
 })

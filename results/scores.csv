@@ -1,5 +1,5 @@
 "model","r2","rmse","mae"
-"Original model",0.596293,5.93282,4.7376
-"With jumps",0.664053,5.41207,4.31659
-"With jumps and interactions",0.764762,4.52879,3.62104
-"Random forest (yardstick)",0.833037,3.81538,3.08782
+"Linear baseline",0.596293,5.93282,4.7376
+"Baseline with jumps",0.664053,5.41207,4.31659
+"Final model",0.764762,4.52879,3.62104
+"Random forest",0.833037,3.81538,3.08782
