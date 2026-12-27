@@ -18,9 +18,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the image
-        run: docker build -t food-delivery-time .
+        run: docker build -t food-delivery-time-r .
       - name: Lint
-        run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time Rscript tests/lint.R
+        run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time-r Rscript tests/lint.R
       # No network and a read-only copy: the tests can't depend on either.
       - name: Test
-        run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time Rscript tests/testthat.R
+        run: docker run --rm --network none -v "${PWD}:/work:ro" food-delivery-time-r Rscript tests/testthat.R
