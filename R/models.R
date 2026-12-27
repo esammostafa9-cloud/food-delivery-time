@@ -157,11 +157,18 @@ repeat_analysis <- function(orders, seed, is_test = NULL) {
              as.list(scores))
 }
 
-# Estimates with 95% intervals that stay valid when the spread of the errors varies.
-robust_table <- function(model) {
+# Estimates with 95% intervals that stay valid when the spread of the errors varies. Given the
+# day of each order, they also allow orders from the same day to share their errors.
+robust_table <- function(model, day = NULL) {
+  stopifnot(!anyNA(coef(model)))
   estimate <- coef(model)
-  se <- sqrt(diag(sandwich::vcovHC(model, type = "HC3")))
-  margin <- qt(0.975, df.residual(model)) * se
+  variance <- if (is.null(day)) {
+    sandwich::vcovHC(model, type = "HC3")
+  } else {
+    sandwich::vcovCL(model, cluster = day)
+  }
+  freedom <- if (is.null(day)) df.residual(model) else length(unique(day)) - 1
+  margin <- qt(0.975, freedom) * sqrt(diag(variance))
   data.frame(term = names(estimate), estimate = unname(estimate),
              low = unname(estimate - margin), high = unname(estimate + margin))
 }

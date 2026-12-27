@@ -158,3 +158,40 @@ test_that("share_within counts errors in both directions, up to and including th
   expect_equal(share_within(c(10, 20, 30, 40), c(15, 14, 30, 60), c(5, 10)),
                c(within_5 = 0.5, within_10 = 0.75))
 })
+
+test_that("intervals widen when orders from the same day share their errors", {
+  set.seed(10)
+  d <- data.frame(day = rep(1:30, each = 40), wet = rep(0:1, each = 40, times = 15))
+  d$minutes <- 20 + rnorm(30, sd = 3)[d$day] + rnorm(nrow(d))
+  m <- lm(minutes ~ wet, d)
+  width <- function(x) (x$high - x$low)[2]
+  by_day <- robust_table(m, d$day)
+  expect_equal(by_day$estimate, robust_table(m)$estimate)
+  expect_gt(width(by_day), 3 * width(robust_table(m)))
+})
+
+test_that("repeats train on the training orders only and score the held-out ones", {
+  d <- clean_orders(fake_orders(1500))
+  d$minutes <- 20 + 6 * (d$age >= 30) + 5 * (d$rating < 4.5) + 4 * (d$km >= 9.5) + rnorm(nrow(d))
+  is_test <- seq_len(nrow(d)) > 1200
+  got <- repeat_analysis(d, 1, is_test)
+  jumps <- unlist(got[c("km", "age", "rating")])
+  by_hand <- function(formula) {
+    model <- lm(formula, add_jumps(d[!is_test, ], jumps))
+    score(d$minutes[is_test], predict(model, add_jumps(d[is_test, ], jumps)))[["r2"]]
+  }
+  expect_equal(got$r2_baseline, by_hand(baseline_formula()))
+  expect_equal(got$r2_steps, by_hand(jump_formula()))
+})
+
+test_that("the final model keeps every variable the baseline has", {
+  same <- c(km = "far", age = "older", rating = "low_rating", condition = "condition_f",
+            extra_orders = "extra_f")
+  before <- all.vars(baseline_formula())
+  expect_setequal(all.vars(jump_formula()), ifelse(before %in% names(same), same[before], before))
+})
+
+test_that("robust_table refuses a model with an effect it could not estimate", {
+  d <- data.frame(y = rnorm(20), x = 1:20, same_as_x = 1:20)
+  expect_error(robust_table(lm(y ~ x + same_as_x, d)), "coef")
+})

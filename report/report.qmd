@@ -20,7 +20,7 @@ slopes <- read("leftover_slopes.csv"); scores <- read("scores.csv")
 jumps <- read("jumps.csv"); jump <- setNames(jumps$jump_at, jumps$variable)
 kept <- read("interactions.csv"); fit <- read("lack_of_fit.csv")
 hours <- read("within_hour_traffic.csv"); audit <- read("audit.csv")
-lowest <- read("lowest_ratings.csv")
+lowest <- read("lowest_ratings.csv"); by_day <- read("effects_by_day.csv"); variants <- read("variants.csv")
 by_weather <- read("effects_by_weather.csv"); spread <- read("assumptions.csv")
 repeats <- read("stability.csv"); hard <- read("hard_splits.csv"); profiles <- read("residual_profiles.csv")
 dropped <- read("dropped_rows.csv"); steady <- read("sensitivity.csv")
@@ -40,7 +40,7 @@ range95 <- function(table, term) {
 
 What goes with a slow food delivery, and by how many minutes? I used 45,593 orders from Kaggle to build a regression model that answers both.
 
-The final model explains `r sprintf("%.0f", 100 * scores$r2[3])`% of the variation in delivery time on orders it never saw, and is off by `r f1(scores$mae[3])` minutes on average. Its main finding is that delivery time doesn't climb smoothly with distance, courier age or rating. It jumps.
+The final model explains `r sprintf("%.0f", 100 * scores$r2[3])`% of the variation in delivery time on orders it never saw, and is off by `r f1(scores$mae[3])` minutes on average. The main finding is that delivery time doesn't climb smoothly with distance, courier age or rating. It jumps.
 
 ## The data
 
@@ -74,6 +74,16 @@ I split the training orders in half. On the first half, a search looked for the 
 ![Estimated extra minutes with 95 percent intervals. Three extra orders add the most, about 9.5 minutes. Scooters and electric scooters are close to zero compared with motorcycles.](../figures/effects.png)
 
 The errors spread more for some orders than for others (Breusch-Pagan statistic `r f1(spread$statistic)`, p < 0.001). The intervals use HC3 standard errors, which stay valid when that happens [1, 2].
+
+```{r}
+wider <- (by_day$high - by_day$low) / (effects$high - effects$low)
+names(wider) <- effects$term
+clear <- function(x) x$low > 0 | x$high < 0
+main <- !grepl("Intercept|city|time_of_day|pickup", effects$term)
+stopifnot(identical(effects$term, by_day$term), clear(effects)[main] == clear(by_day)[main])
+```
+
+They treat every order as separate, but orders from the same day may share something the data doesn't record. Allowing for that makes the interval for cloudy weather `r f1(wider[["weatherCloudy"]])` times as wide and the one for a low rating `r f1(wider[["low_ratingTRUE"]])` times. Every effect in the chart that was clearly above or below zero still is.
 
 Then I looked for pairs of variables that work together, adding one at a time and stopping when the best remaining pair cut cross-validated error by less than 1%. Four stayed, and all four involve weather:
 
@@ -110,7 +120,17 @@ knitr::kable(data.frame(Model = scores$model, `R²` = f3(scores$r2), RMSE = f2(s
                         MAE = f2(scores$mae), check.names = FALSE), align = "lrrr")
 ```
 
-The random forest [3] is there to show how much is left. It beats the final model, so some structure is still missing. I stopped here because a table of effects is easier to question than a forest.
+The random forest [3] is there to show how much is left. A regression can reach most of it, if it is allowed to grow:
+
+```{r}
+size <- variants[c(1, 4, 5), ]
+knitr::kable(data.frame(Regression = size$model, Coefficients = size$coefficients, `R²` = f3(size$r2),
+                        MAE = f2(size$mae), check.names = FALSE), row.names = FALSE, align = "lrrr")
+```
+
+I stopped at `r size$coefficients[1]` coefficients. Nobody can check `r size$coefficients[3]` by eye, and being able to question each effect was the point. The coefficients of the final model are in [`results/final_model.csv`](../results/final_model.csv).
+
+Two of the inputs may not be known at the moment a customer orders: the delay before pickup and the number of other orders the courier carries. Leaving out the pickup delay changes nothing (R² `r f3(variants$r2[2])`). Leaving out both gives an R² of `r f3(variants$r2[3])` and an average error of `r f2(variants$mae[3])` minutes.
 
 ## Is it a lucky split?
 
@@ -140,7 +160,7 @@ knitr::kable(data.frame(`Tested on` = hard$test, Orders = n0(hard$orders), `Base
                         check.names = FALSE), align = "lrrrr")
 ```
 
-The final model does as well as before, and the jumps are in the same places.
+The final model does as well as before, and the jumps are in the same places. The last two rows prove less than they seem to, though. In this file the courier explains none of the variation in delivery time (see below), so holding out couriers or cities is close to another random split.
 
 ## What each variable does
 
@@ -171,7 +191,7 @@ The jump sizes are averages over all kinds of weather. The slopes left over were
 
 Festivals and traffic hold up. Festival days go with deliveries about `r f1(pick(effects, "festivalYes"))` minutes longer. Heavier traffic goes with slower deliveries in every kind of weather except sunny, where a jam makes no clear difference.
 
-Traffic needed a closer look. In this file the time on the clock decides the traffic level completely, so traffic could be standing in for time of day. In four hours the level switches part-way through. Orders placed shortly before and after the switch are otherwise alike, so comparing them is a fairer test:
+Traffic needed a closer look. In this file the time on the clock decides the traffic level completely, so traffic could be standing in for time of day. In four hours the level switches part-way through. Orders placed shortly before and after the switch have the time of day in common, so comparing them, adjusted for the other variables, is a fairer test:
 
 ```{r}
 knitr::kable(data.frame(Hour = sprintf("%d:00", hours$hour), Comparison = hours$contrast,
@@ -187,8 +207,8 @@ Three of the four are clearly above zero and close to what the full model says. 
 Jumps this sharp are odd. Real couriers don't slow down by five minutes on their 30th birthday. So I checked whether the file behaves like records of real deliveries.
 
 ```{r}
-shown <- c("All of them", audit$found[2], f3(audit$found[3]), audit$found[4:5], "None", "All of them")
-stopifnot(audit$found[c(1, 7)] == 1, audit$found[6] == 0, nrow(audit) == 7)
+shown <- c("All of them", audit$found[2], f3(audit$found[3]), audit$found[4:5], "None", "All of them", "None")
+stopifnot(audit$found[c(1, 7)] == 1, audit$found[6] == 0, abs(audit$found[8]) < 0.005, nrow(audit) == 8)
 knitr::kable(data.frame(Check = audit$check, Found = shown, `Expected in real data` = audit$if_real,
                         check.names = FALSE), align = "lrl")
 ```
@@ -200,7 +220,7 @@ The file shows strong signs of being synthetic. The locations, weather, traffic 
 ## Limits
 
 - The jumps may describe how the file was made. They are not evidence about real couriers, and nothing here should guide decisions about people.
-- These are associations. The data can't show that any of them causes a slow delivery.
+- These are associations. The data can't show that any of them causes a slow delivery. A low rating could even be the result of slow deliveries.
 - I noticed the jumps while exploring the full data, before settling on this design. The test scores compare the models fairly with each other, but they aren't a fresh trial. The same goes for the intervals: the search never saw the second half of the training orders, but I had.
 - The cleaning rules drop all `r dropped$before[dropped$group == "vehicle: bicycle"]` bicycle orders and all `r dropped$before[dropped$group == "condition: 3"]` orders with vehicle condition 3, so the results say nothing about them.
 - Some gaps were filled with typical values. Leaving those orders out finds the same three jumps and moves the main effects by about `r f1(max(abs(steady$all_rows - steady$without_filled_rows)))` minutes at most.

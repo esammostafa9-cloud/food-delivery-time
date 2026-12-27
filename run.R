@@ -51,6 +51,8 @@ save_table(rbind(data.frame(term = "none", rmse = cv_rmse(jump_formula(), half_a
            "interactions.csv")
 effects <- robust_table(lm(jump_formula(), half_b))
 save_table(effects, "effects.csv")
+by_day <- robust_table(lm(jump_formula(), half_b), day = raw[rownames(half_b), "Order_Date"])
+save_table(by_day, "effects_by_day.csv")
 save_table(within_hour_traffic(half_b), "within_hour_traffic.csv")
 save_table(effects_by_weather(half_b), "effects_by_weather.csv")
 message("Interactions kept: ", paste(interactions$term, collapse = ", "))
@@ -73,6 +75,26 @@ save_table(scores, "scores.csv")
 save_table(data.frame(model = names(predictions), t(vapply(predictions, function(p) {
   share_within(test$minutes, p, c(5, 10))
 }, numeric(2)))), "error_sizes.csv")
+
+# These are the coefficients behind the predictions. They have no intervals, because the search
+# saw half of these orders. effects.csv has estimates with fair intervals.
+save_table(data.frame(term = names(coef(final)), estimate = coef(final)), "final_model.csv")
+
+# What does the final model give up by staying short, and which inputs could it do without?
+kept <- jump_formula(interactions$term)
+main <- "(far + older + low_rating + weather + traffic + condition_f"
+variants <- list(
+  "Final model" = kept,
+  "Final model without pickup delay" = update(kept, . ~ . - pickup_delay),
+  "Final model without pickup delay and extra orders" = update(kept, . ~ . - pickup_delay - extra_f),
+  "Every pair of the main variables" = jump_formula(paste(main, "+ extra_f + festival)^2")),
+  "Every group of three" = jump_formula(paste0(main, ")^3"))
+)
+save_table(do.call(rbind, lapply(names(variants), function(name) {
+  model <- lm(variants[[name]], train)
+  data.frame(model = name, coefficients = sum(!is.na(coef(model))),
+             t(score(test$minutes, predict(model, test, rankdeficient = "non-estim"))))
+})), "variants.csv")
 
 # 5. Test the result and the data.
 save_table(audit_data(raw), "audit.csv")
@@ -113,7 +135,9 @@ save_chart <- function(plot, name, height = 4.5) {
 }
 save_chart(plot_age_jump(train, baseline), "age_jump.png")
 save_chart(plot_effects(effects, jumps), "effects.png", 5.5)
-if (file.exists("report/report.qmd") && nzchar(Sys.which("quarto"))) {
+if (!all(file.exists(file.path("results", c("stability.csv", "hard_splits.csv"))))) {
+  message("The report needs the repeats too. Run stability.R, then run.R again.")
+} else if (file.exists("report/report.qmd") && nzchar(Sys.which("quarto"))) {
   status <- system2("quarto", c("render", "report/report.qmd", "--quiet"))
   if (status != 0) stop("The report did not render.", call. = FALSE)
 }

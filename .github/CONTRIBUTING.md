@@ -12,6 +12,6 @@ Corrections and ideas are welcome. For anything bigger than a small fix, please 
    docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/lint.R
    ```
 
-5. If a result changes, run `run.R` and `stability.R` and commit the new files in `results/`, `figures/` and `report/`. The tests compare the README with them.
+5. If a result changes, run `run.R` and `stability.R` and commit the new files in `results/`, `figures/` and `report/`. The tests compare the README with them. GitHub has no copy of the data, so it checks the functions and the committed results but never runs these two scripts.
 
-Never commit the Kaggle data. Its licence is unclear, and a test fails if it is added.
+Never commit the Kaggle data. Its licence is unclear, so Git ignores everything in `data/`, and a test fails if a file there or a courier ID gets in.

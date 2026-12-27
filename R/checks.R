@@ -57,6 +57,12 @@ audit_data <- function(raw) {
   timed <- !is.na(raw$Time_Orderd) & !is.na(raw$Road_traffic_density)
   levels_per_time <- tapply(raw$Road_traffic_density[timed], raw$Time_Orderd[timed],
                             function(x) length(unique(x)))
+  # Adjusted for the number of couriers, so it stays near 0 when the courier makes no difference.
+  minutes <- as.numeric(sub("(min)", "", raw[["Time_taken(min)"]], fixed = TRUE))
+  courier <- factor(raw$Delivery_person_ID)
+  within <- sum((minutes - ave(minutes, courier))^2) / (length(minutes) - nlevels(courier))
+  by_courier <- 1 - within / var(minutes)
+
   low_rated <- known & as.numeric(raw$Delivery_person_Ratings) < 3.5
 
   data.frame(
@@ -66,15 +72,17 @@ audit_data <- function(raw) {
               "Different ages recorded for a typical courier ID",
               "Number of different pickup delays",
               "Clock times that ever have two different traffic levels",
-              "Share of orders rated below 3.5 that had sunny weather"),
+              "Share of orders rated below 3.5 that had sunny weather",
+              "Share of the variation in delivery time explained by which courier it was"),
     found = c(mean(abs(north - east) < 2e-6), length(unique(round(north, 2))),
               shared, median(ages), length(unique(delay[!is.na(delay)])),
               sum(levels_per_time > 1),
-              mean(raw$Weatherconditions[which(low_rated)] == "conditions Sunny")),
+              mean(raw$Weatherconditions[which(low_rated)] == "conditions Sunny"), by_courier),
     if_real = c("close to 0", "thousands",
                 sprintf("close to 1 (pure chance gives %.3f)", by_chance),
                 "1, or 2 around a birthday", "dozens",
-                paste("most of the", length(levels_per_time)), "about 1 in 6")
+                paste("most of the", length(levels_per_time)), "about 1 in 6",
+                "clearly above 0")
   )
 }
 
