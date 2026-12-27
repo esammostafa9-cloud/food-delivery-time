@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const read = (name) => readFileSync(new URL(`../docs/demo/${name}`, import.meta.url), "utf8");
+const read = (name) => readFileSync(new URL(`../docs/${name}`, import.meta.url), "utf8");
 const page = vm.createContext({ window: {} });
 vm.runInContext(read("data.js"), page);
 vm.runInContext(read("demo.js"), page);

@@ -9,9 +9,9 @@
 [![R 4.6.1](https://img.shields.io/badge/R-4.6.1-276dc3.svg)](Dockerfile)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-[Results](#results) · [Demo](#demo) · [Run it](#run-it) · [Data and licence](#data-and-licence)
+[Report](report/README.md) · [Demo](#demo) · [Run it](#run-it) · [Data and licence](#data-and-licence)
 
-![The demo page. Dots show the real average delivery time at each courier age: flat until 29, then a jump at 30. The final model follows the jump, while a straight line cuts through it. The weather and the variable then change, and the same thing happens for distance and rating.](docs/demo/demo.gif)
+![The demo page. Dots show the real average delivery time at each courier age: flat until 29, then a jump at 30. The final model follows the jump, while a straight line cuts through it. The weather and the variable then change, and the same thing happens for distance and rating.](docs/demo.gif)
 
 </div>
 
@@ -51,7 +51,7 @@ The baseline is a plain linear regression on the same variables. The random fore
 
 <h2 align="center">Demo</h2>
 
-The page in the recording lets you explore each variable and try the model on an order of your own. It is plain HTML, CSS and JavaScript, so after cloning, open `docs/demo/index.html` in any browser.
+The page in the recording lets you explore each variable and try the model on an order of your own. It is plain HTML, CSS and JavaScript, so after cloning, open `docs/index.html` in any browser.
 
 <h2 align="center">Run it</h2>
 
@@ -88,8 +88,8 @@ docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
 | `stability.R` | The 50 repeats on other random splits |
 | `R/` | Cleaning, models, checks, charts and the demo's data |
 | `results/`, `figures/` | The tables and charts those scripts write |
-| `report/` | The full report |
-| `docs/demo/` | The demo page |
+| `report/` | The [full report](report/README.md) |
+| `docs/` | The demo page |
 | `tests/` | Tests and lint, run on every pull request with the security scans |
 
 </div>

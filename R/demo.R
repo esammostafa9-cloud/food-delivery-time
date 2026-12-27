@@ -1,4 +1,4 @@
-# Data for the interactive page in docs/demo. It holds averages, coefficients and made-up
+# Data for the interactive page in docs. It holds averages, coefficients and made-up
 # orders, never rows from the Kaggle file.
 
 # Averages of only a few orders jump around, so join each small group to its neighbours until it
