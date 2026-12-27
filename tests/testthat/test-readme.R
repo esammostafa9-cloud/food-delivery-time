@@ -82,11 +82,11 @@ test_that("the README shows one picture, and it exists", {
 })
 
 test_that("every link inside the repository leads to a file", {
-  for (page in c("README.md", "report/README.md")) {
+  for (page in c("README.md", "report/README.md", "THIRD_PARTY_NOTICES.md")) {
     text <- paste(readLines(file.path(root, page), warn = FALSE), collapse = "\n")
     found <- c(regmatches(text, gregexpr("(?<=\\]\\()(?!http|#)[^)#]+", text, perl = TRUE))[[1]],
                regmatches(text, gregexpr("(?<=src=\")(?!http)[^\"]+", text, perl = TRUE))[[1]])
-    expect_gt(length(found), 1)
+    expect_gt(length(found), 0)
     for (link in found) {
       expect_true(file.exists(file.path(root, dirname(page), link)), info = paste(page, link))
     }
