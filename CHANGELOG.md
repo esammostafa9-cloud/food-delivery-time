@@ -16,6 +16,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Harder tests: the model now also faces later dates, couriers and cities it never saw.
 - A citation file, credits for the dataset and software, and a contributing guide.
 
 ## 1.0.0

@@ -130,6 +130,19 @@ that it would hold in other data. The search also looks for exactly one
 jump per variable, so the repeats confirm where the jumps are, not that
 there is only one.
 
+A random split is also a gentle test, because orders from the same day,
+courier and city land on both sides of it. So I ran the procedure three
+more times and held out orders the model could know less about:
+
+| Tested on       | Orders | Baseline R² | Final model R² | Final model MAE |
+|:----------------|-------:|------------:|---------------:|----------------:|
+| Later dates     |  7,641 |       0.595 |          0.768 |            3.59 |
+| Unseen couriers |  7,756 |       0.608 |          0.780 |            3.55 |
+| Unseen cities   |  7,555 |       0.595 |          0.777 |            3.60 |
+
+The final model does as well as before, and the jumps are in the same
+places.
+
 ## What each variable does
 
 | Straight-line baseline | Final shapes |

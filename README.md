@@ -49,6 +49,8 @@ The baseline is a plain linear regression on the same variables. The random fore
 
 **It isn't a lucky split.** I repeated the whole search on 50 other random splits. Every one found the same three jumps, and the final model explained 76% to 78% of the variation.
 
+**It holds on harder tests.** Trained on earlier dates and tested on later ones, it explains 77%. On couriers it never saw it explains 78%, and on cities it never saw 78%.
+
 <h2 align="center">Demo</h2>
 
 The page in the recording lets you explore each variable and try the model on an order of your own. It is plain HTML, CSS and JavaScript, so after cloning, open `docs/index.html` in any browser.
@@ -66,7 +68,7 @@ docker run --rm -v "${PWD}:/work" food-delivery-time
 
 The last command rebuilds the tables, the charts, the report and the demo's data in under a minute on my laptop. On Windows, use PowerShell. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
 
-Two more commands. The tests use made-up orders, so they need no data. The 50 repeats take a minute or two:
+Two more commands. The tests use made-up orders, so they need no data. The 50 repeats and the harder tests take a minute or two:
 
 ```
 docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/testthat.R
@@ -85,7 +87,7 @@ docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
 | Path | What it holds |
 |---|---|
 | `run.R` | The whole analysis, in order |
-| `stability.R` | The 50 repeats on other random splits |
+| `stability.R` | The 50 repeats and the harder tests |
 | `R/` | Cleaning, models, checks, charts and the demo's data |
 | `results/`, `figures/` | The tables and charts those scripts write |
 | `report/` | The [full report](report/README.md) |
