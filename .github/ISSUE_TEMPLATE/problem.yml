@@ -1,0 +1,18 @@
+name: Problem
+description: Something is wrong or doesn't run
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Error output
+      render: text
+  - type: input
+    attributes:
+      label: Your system
+      placeholder: Windows 11, Docker 29

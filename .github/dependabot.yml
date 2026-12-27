@@ -7,3 +7,9 @@ updates:
     # Wait a week before taking a new release, in case it is withdrawn.
     cooldown:
       default-days: 7
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

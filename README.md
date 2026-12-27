@@ -33,7 +33,7 @@ The baseline is a plain linear regression on the same variables. The random fore
 
 <h2 align="center">What adds the minutes</h2>
 
-**Delivery time jumps. It doesn't climb.** Distance, courier age and rating each make almost no difference until a certain point, and then add several minutes at once:
+**Delivery time jumps instead of climbing.** Distance, courier age and rating each make almost no difference until a certain point, and then add several minutes at once:
 
 <div align="center">
 
@@ -103,3 +103,5 @@ The dataset shows strong signs of being synthetic. Once flipped signs are correc
 Gaurav Malik, [Food Delivery Dataset](https://www.kaggle.com/datasets/gauravmalik26/food-delivery-dataset), Kaggle, 2022. Kaggle lists its licence as "Other (specified in description)" and the description doesn't give one, so this repository links to the data and doesn't include it.
 
 My code and text are under the [MIT licence](LICENSE), which does not cover the data. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) credits the dataset and the software, and [CITATION.cff](CITATION.cff) says how to cite this project.
+
+Corrections and ideas are welcome: see [CONTRIBUTING.md](.github/CONTRIBUTING.md). [CHANGELOG.md](CHANGELOG.md) lists what changed.
