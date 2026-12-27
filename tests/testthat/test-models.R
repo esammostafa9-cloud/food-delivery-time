@@ -137,3 +137,19 @@ test_that("repeating the analysis finds planted steps and reports every score", 
   expect_equal(once, repeat_analysis(d, 1))
   expect_false(identical(once$r2_steps, repeat_analysis(d, 2)$r2_steps))
 })
+
+test_that("the harder splits keep later dates, couriers and cities out of training", {
+  raw <- fake_orders(400)
+  raw$Order_Date <- format(as.Date("2022-03-01") + rep(0:9, 40), "%d-%m-%Y")
+  raw$Delivery_person_ID <- sprintf("CITY%sRES%02dDEL01", rep(LETTERS[1:8], 50), rep(1:20, 20))
+  d <- clean_orders(raw)
+  from <- raw[rownames(d), ]
+  splits <- hard_splits(d, raw)
+  expect_length(splits, 3)
+  for (s in splits) expect_true(any(s) && !all(s))
+  day <- as.Date(from$Order_Date, "%d-%m-%Y")
+  expect_gt(min(day[splits[["Later dates"]]]), max(day[!splits[["Later dates"]]]))
+  shared <- function(x, s) intersect(x[s], x[!s])
+  expect_length(shared(from$Delivery_person_ID, splits[["Unseen couriers"]]), 0)
+  expect_length(shared(substr(from$Delivery_person_ID, 1, 5), splits[["Unseen cities"]]), 0)
+})

@@ -117,10 +117,25 @@ choose_interactions <- function(d, min_gain = 0.01, cores = 4) {
   chosen
 }
 
-# The whole procedure again on a different random split: find the steps and interactions on half
-# of the training orders, fit on all of them, score on the held-out ones.
-repeat_analysis <- function(orders, seed) {
-  parts <- split_rows(orders, seed)
+# Harder tests than a random split: orders from dates, couriers or cities the model never saw.
+# A courier ID such as INDORES13DEL02 starts with a code for the city.
+hard_splits <- function(orders, raw) {
+  from <- raw[rownames(orders), ]
+  day <- as.Date(from$Order_Date, "%d-%m-%Y")
+  some <- function(x) x %in% sample(unique(x), ceiling(length(unique(x)) / 5))
+  set.seed(66808)
+  list("Later dates" = day > sort(day)[floor(0.8 * length(day))],
+       "Unseen couriers" = some(from$Delivery_person_ID),
+       "Unseen cities" = some(sub("RES.*$", "", from$Delivery_person_ID)))
+}
+
+# The whole procedure again on a different split: find the steps and interactions on half of the
+# training orders, fit on all of them, score on the held-out ones. The split is random unless
+# is_test marks the held-out orders.
+repeat_analysis <- function(orders, seed, is_test = NULL) {
+  set.seed(seed)
+  parts <- if (is.null(is_test)) split_rows(orders, seed) else
+    list(train = orders[!is_test, ], test = orders[is_test, ])
   half <- parts$train[sample(nrow(parts$train), floor(nrow(parts$train) / 2)), ]
   half$fold <- sample(rep(1:5, length.out = nrow(half)))
   jumps <- find_jumps(half)

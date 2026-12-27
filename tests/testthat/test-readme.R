@@ -74,6 +74,16 @@ test_that("the claims about other random splits match the results", {
   expect_true(grepl(span(runs$r2_full), text, fixed = TRUE))
 })
 
+test_that("the claims about the harder tests match the results", {
+  hard <- result("hard_splits.csv")
+  share <- sprintf("%.0f%%", 100 * setNames(hard$r2_full, hard$test))
+  names(share) <- hard$test
+  text <- readme()
+  expect_true(grepl(paste("tested on later ones, it explains", share[["Later dates"]]), text, fixed = TRUE))
+  expect_true(grepl(sprintf("couriers it never saw it explains %s, and on cities it never saw %s",
+                            share[["Unseen couriers"]], share[["Unseen cities"]]), text, fixed = TRUE))
+})
+
 test_that("the README shows one picture, and it exists", {
   pictures <- regmatches(readme(), gregexpr("!\\[[^]]+\\]\\((?!http)[^)]+\\)", readme(), perl = TRUE))[[1]]
   files <- sub(".*\\((.*)\\)$", "\\1", pictures)

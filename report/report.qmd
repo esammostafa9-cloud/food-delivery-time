@@ -22,7 +22,7 @@ kept <- read("interactions.csv"); fit <- read("lack_of_fit.csv")
 hours <- read("within_hour_traffic.csv"); audit <- read("audit.csv")
 lowest <- read("lowest_ratings.csv")
 by_weather <- read("effects_by_weather.csv"); spread <- read("assumptions.csv")
-repeats <- read("stability.csv"); profiles <- read("residual_profiles.csv")
+repeats <- read("stability.csv"); hard <- read("hard_splits.csv"); profiles <- read("residual_profiles.csv")
 dropped <- read("dropped_rows.csv"); steady <- read("sensitivity.csv")
 
 pick <- function(table, term, column = "estimate") table[[column]][match(term, table$term)]
@@ -132,6 +132,17 @@ extra <- sum(lengths(strsplit(repeats$interactions, " + ", fixed = TRUE)) > 4)
 ```
 
 Every repeat found the same three jumps and kept the same four interactions; `r extra` also kept a fifth, between traffic and vehicle condition. The ranges don't overlap. The splits share most of their orders, so this shows the result doesn't hang on one draw. It can't show that it would hold in other data. The search also looks for exactly one jump per variable, so the repeats confirm where the jumps are, not that there is only one.
+
+A random split is also a gentle test, because orders from the same day, courier and city land on both sides of it. So I ran the procedure three more times and held out orders the model could know less about:
+
+```{r}
+stopifnot(hard$km == jump[["km"]], hard$age == jump[["age"]], hard$rating == jump[["rating"]])
+knitr::kable(data.frame(`Tested on` = hard$test, Orders = n0(hard$orders), `Baseline R²` = f3(hard$r2_baseline),
+                        `Final model R²` = f3(hard$r2_full), `Final model MAE` = f2(hard$mae_full),
+                        check.names = FALSE), align = "lrrrr")
+```
+
+The final model does as well as before, and the jumps are in the same places.
 
 ## What each variable does
 
