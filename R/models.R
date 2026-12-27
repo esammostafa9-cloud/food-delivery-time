@@ -18,6 +18,12 @@ score <- function(actual, predicted) {
     mae = mean(abs(error)))
 }
 
+# Share of predictions that land within so many minutes of the truth.
+share_within <- function(actual, predicted, minutes) {
+  error <- abs(actual - predicted)
+  setNames(vapply(minutes, function(m) mean(error <= m), numeric(1)), paste0("within_", minutes))
+}
+
 # The baseline's known scores. If a change to the cleaning or the split moves them, every
 # comparison after it moves too, so stop and make that change a deliberate one.
 BASELINE <- c(train_r2 = 0.5982, r2 = 0.5966, rmse = 5.9308, mae = 4.7355)
@@ -118,7 +124,7 @@ choose_interactions <- function(d, min_gain = 0.01, cores = 4) {
 }
 
 # Harder tests than a random split: orders from dates, couriers or cities the model never saw.
-# A courier ID such as INDORES13DEL02 starts with a code for the city.
+# A courier ID starts with a code for the city, then "RES".
 hard_splits <- function(orders, raw) {
   from <- raw[rownames(orders), ]
   day <- as.Date(from$Order_Date, "%d-%m-%Y")

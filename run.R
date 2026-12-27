@@ -70,6 +70,9 @@ predictions <- list(
 scores <- data.frame(model = names(predictions),
                      t(vapply(predictions, function(p) score(test$minutes, p), numeric(3))))
 save_table(scores, "scores.csv")
+save_table(data.frame(model = names(predictions), t(vapply(predictions, function(p) {
+  share_within(test$minutes, p, c(5, 10))
+}, numeric(2)))), "error_sizes.csv")
 
 # 5. Test the result and the data.
 save_table(audit_data(raw), "audit.csv")
@@ -103,16 +106,13 @@ half_b$below_4 <- !at_least(half_b$rating, 4)
 lowest <- robust_table(lm(update(jump_formula(interactions$term), . ~ . + below_4), half_b))
 save_table(lowest[lowest$term == "below_4TRUE", ], "lowest_ratings.csv")
 
-# 6. Write the demo's data, draw the charts and render the report.
-dir.create("docs", showWarnings = FALSE)
-write_demo("docs/data.js", test, baseline, final, jumps,
-           c(baseline = scores$mae[1], final = scores$mae[3]))
+# 6. Draw the charts and render the report.
 dir.create("figures", showWarnings = FALSE)
 save_chart <- function(plot, name, height = 4.5) {
   ggsave(file.path("figures", name), plot, width = 8, height = height, dpi = 160)
 }
 save_chart(plot_age_jump(train, baseline), "age_jump.png")
-save_chart(plot_effects(effects), "effects.png", 5.5)
+save_chart(plot_effects(effects, jumps), "effects.png", 5.5)
 if (file.exists("report/report.qmd") && nzchar(Sys.which("quarto"))) {
   status <- system2("quarto", c("render", "report/report.qmd", "--quiet"))
   if (status != 0) stop("The report did not render.", call. = FALSE)

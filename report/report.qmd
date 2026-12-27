@@ -112,8 +112,6 @@ knitr::kable(data.frame(Model = scores$model, `R²` = f3(scores$r2), RMSE = f2(s
 
 The random forest [3] is there to show how much is left. It beats the final model, so some structure is still missing. I stopped here because a table of effects is easier to question than a forest.
 
-You can try the model yourself on a small interactive page: open `docs/index.html` in a browser.
-
 ## Is it a lucky split?
 
 All of this rests on one random split of the orders. So I repeated the whole procedure on `r nrow(repeats)` others: search for the jumps and interactions again, refit, and score on that split's held-out orders.

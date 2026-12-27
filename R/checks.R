@@ -41,7 +41,7 @@ audit_data <- function(raw) {
   north <- offset("latitude", "latitude")
   east <- offset("longitude", "longitude")
 
-  # The courier ID starts with a city code, for example INDORES13DEL02.
+  # The courier ID starts with a code for the city, then "RES".
   city <- sub("RES.*", "", raw$Delivery_person_ID)
   known <- !is.na(raw$Weatherconditions) & !is.na(raw$Time_Orderd)
   weather <- raw$Weatherconditions[known]

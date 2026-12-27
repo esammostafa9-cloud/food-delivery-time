@@ -1,5 +1,5 @@
 name: Idea
-description: Suggest an improvement to the analysis, the demo or the code
+description: Suggest an improvement to the analysis, the report or the code
 labels: [enhancement]
 body:
   - type: textarea
