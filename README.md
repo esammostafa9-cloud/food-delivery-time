@@ -102,4 +102,4 @@ The dataset shows strong signs of being synthetic. Once flipped signs are correc
 
 Gaurav Malik, [Food Delivery Dataset](https://www.kaggle.com/datasets/gauravmalik26/food-delivery-dataset), Kaggle, 2022. Kaggle lists its licence as "Other (specified in description)" and the description doesn't give one, so this repository links to the data and doesn't include it.
 
-The code is under the [MIT licence](LICENSE), which does not cover the data.
+My code and text are under the [MIT licence](LICENSE), which does not cover the data. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) credits the dataset and the software, and [CITATION.cff](CITATION.cff) says how to cite this project.

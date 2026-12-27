@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use this code or its results, please cite it, and cite the dataset too.
+title: Food Delivery Time
+type: software
+authors:
+  - given-names: Esam
+    family-names: Alareqi
+version: 1.1.0
+license: MIT
+repository-code: https://github.com/esammostafa9-cloud/food-delivery-time
+references:
+  - type: data
+    title: Food Delivery Dataset
+    authors:
+      - given-names: Gaurav
+        family-names: Malik
+    year: 2022
+    publisher:
+      name: Kaggle
+    url: https://www.kaggle.com/datasets/gauravmalik26/food-delivery-dataset
