@@ -4,8 +4,8 @@
 
 **A regression model that explains 76% of the variation in food delivery times, and shows what goes with the slow ones.**
 
-[![tests](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/tests.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/tests.yml)
-[![security](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/security.yml)
+[![tests](https://github.com/esammostafa9-cloud/food-delivery-time-r/actions/workflows/tests.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time-r/actions/workflows/tests.yml)
+[![security](https://github.com/esammostafa9-cloud/food-delivery-time-r/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time-r/actions/workflows/security.yml)
 [![R 4.6.1](https://img.shields.io/badge/R-4.6.1-276dc3.svg)](Dockerfile)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
@@ -115,10 +115,10 @@ The [full report](report/README.md) has every table, interval and check behind t
 You need [Docker](https://www.docker.com/) and the data file. [data/README.md](data/README.md) says where to get it.
 
 ```
-git clone https://github.com/esammostafa9-cloud/food-delivery-time.git
-cd food-delivery-time
-docker build -t food-delivery-time .
-docker run --rm -v "${PWD}:/work" food-delivery-time
+git clone https://github.com/esammostafa9-cloud/food-delivery-time-r.git
+cd food-delivery-time-r
+docker build -t food-delivery-time-r .
+docker run --rm -v "${PWD}:/work" food-delivery-time-r
 ```
 
 The last command rebuilds every table, both charts and the report in under a minute on my laptop. On Windows, use PowerShell. On Linux, if you get "Permission denied", add `--user "$(id -u):$(id -g)" -e HOME=/tmp` after `--rm`. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
@@ -126,8 +126,8 @@ The last command rebuilds every table, both charts and the report in under a min
 Two more commands. The tests use made-up orders, so they need no data. The repeats take a minute or two:
 
 ```
-docker run --rm -v "${PWD}:/work" food-delivery-time Rscript tests/testthat.R
-docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
+docker run --rm -v "${PWD}:/work" food-delivery-time-r Rscript tests/testthat.R
+docker run --rm -v "${PWD}:/work" food-delivery-time-r Rscript stability.R
 ```
 
 <h2 align="center">How it is built</h2>
