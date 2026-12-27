@@ -45,3 +45,10 @@ test_that("cleaned rows keep their raw row number", {
   expect_equal(rownames(clean_orders(raw))[1], "2")
   expect_false("4" %in% rownames(clean_orders(raw, impute = FALSE)))
 })
+
+test_that("orders just after midnight count as late night, not morning", {
+  raw <- fake_orders(50)
+  raw$Time_Orderd[1:5] <- c("00:05:00", "23:55:00", "08:00:00", "10:59:00", "11:00:00")
+  expect_equal(as.character(clean_orders(raw)$time_of_day[1:5]),
+               c("Late Night", "Late Night", "Morning", "Morning", "Lunch"))
+})

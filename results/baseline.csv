@@ -2,7 +2,7 @@
 "rows_raw",45593
 "rows_valid_gps",41953
 "rows_final",40353
-"train_r2",0.598072
-"test_r2",0.596293
-"test_rmse",5.93282
-"test_mae",4.7376
+"train_r2",0.598245
+"test_r2",0.596568
+"test_rmse",5.9308
+"test_mae",4.73552

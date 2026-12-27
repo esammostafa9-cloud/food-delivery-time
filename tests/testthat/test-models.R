@@ -13,10 +13,10 @@ test_that("the split repeats and keeps test rows in order", {
 })
 
 test_that("a baseline that does not match stops the run", {
-  good <- c(r2 = 0.59632, rmse = 5.93281, mae = 4.73762)
-  expect_true(check_baseline(0.59811, good))
-  expect_error(check_baseline(0.5, good), "0.5981")
-  expect_error(check_baseline(0.59811, replace(good, "mae", 4.8)), "4.7376")
+  good <- c(r2 = 0.59659, rmse = 5.93081, mae = 4.73552)
+  expect_true(check_baseline(0.59821, good))
+  expect_error(check_baseline(0.5, good), "0.5982")
+  expect_error(check_baseline(0.59821, replace(good, "mae", 4.8)), "4.7355")
 })
 
 test_that("the jump search finds a planted jump", {

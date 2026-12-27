@@ -24,8 +24,8 @@ The model was trained on 32,282 orders and scored on 8,071 held-out orders. Its 
 | Model | R² | RMSE (min) | MAE (min) |
 |---|---|---|---|
 | **Final model** | 0.765 | 4.53 | 3.62 |
-| Linear baseline | 0.596 | 5.93 | 4.74 |
-| Random forest | 0.833 | 3.82 | 3.09 |
+| Linear baseline | 0.597 | 5.93 | 4.74 |
+| Random forest | 0.833 | 3.81 | 3.09 |
 
 </div>
 

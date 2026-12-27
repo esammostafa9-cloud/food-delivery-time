@@ -197,7 +197,6 @@ The file shows strong signs of being synthetic. The locations, weather, traffic 
 - I noticed the jumps while exploring the full data, before settling on this design. The test scores compare the models fairly with each other, but they aren't a fresh trial. The same goes for the intervals: the search never saw the second half of the training orders, but I had.
 - The cleaning rules drop all `r dropped$before[dropped$group == "vehicle: bicycle"]` bicycle orders and all `r dropped$before[dropped$group == "condition: 3"]` orders with vehicle condition 3, so the results say nothing about them.
 - Some gaps were filled with typical values. Leaving those orders out finds the same three jumps and moves the main effects by about `r f1(max(abs(steady$all_rows - steady$without_filled_rows)))` minutes at most.
-- Orders placed just after midnight count as "Morning", although they belong with late night.
 
 ## References
 
