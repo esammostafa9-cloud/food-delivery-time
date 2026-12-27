@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: "17 6 1 * *" # monthly, because the rules improve even when the code stands still
 concurrency:
-  group: security-${{ github.ref }}
+  group: security-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
