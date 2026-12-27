@@ -88,3 +88,14 @@ test_that("the audit checks the weather on the lowest-rated orders", {
   raw$Weatherconditions[2] <- "conditions Fog"
   expect_equal(found(audit_data(raw), "rated below 3.5"), 0.5)
 })
+
+test_that("the audit measures how much the courier explains", {
+  raw <- fake_orders(400)
+  raw$Delivery_person_ID <- rep(sprintf("CITYRES%02dDEL01", 1:20), 20)
+  set.seed(9)
+  minutes <- 20 + sample(20)[rep(1:20, 20)]
+  raw[["Time_taken(min)"]] <- paste("(min)", minutes)
+  expect_equal(found(audit_data(raw), "which courier"), 1)
+  raw[["Time_taken(min)"]] <- paste("(min)", sample(minutes))
+  expect_lt(abs(found(audit_data(raw), "which courier")), 0.1)
+})

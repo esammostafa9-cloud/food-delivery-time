@@ -1,4 +1,5 @@
-data/*.csv
+data/*
+!data/README.md
 .RData
 .Rhistory
 .Rproj.user/

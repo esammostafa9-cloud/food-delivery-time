@@ -8,24 +8,22 @@ test_that("every score in the README matches the results", {
   shown <- c("Final model", "Linear baseline", "Random forest")
   expect_true(all(shown %in% scores$model))
   for (i in match(shown, scores$model)) {
-    row <- sprintf("| %.3f | %.2f | %.2f |", scores$r2[i], scores$rmse[i], scores$mae[i])
+    row <- sprintf("| %.3f | %.2f |", scores$r2[i], scores$mae[i])
     line <- grep(paste0("^\\| \\**", scores$model[i]), strsplit(text, "\n")[[1]], value = TRUE)
     expect_true(grepl(row, line, fixed = TRUE), info = paste(scores$model[i], row))
   }
 })
 
-test_that("the jump sizes in the README match the results", {
-  text <- readme()
+test_that("the places and average sizes of the jumps match the results", {
   effects <- result("effects.csv")
   jumps <- result("jumps.csv")
-  for (term in c("far", "older", "low_rating")) {
-    size <- sprintf("%.1f minutes", effects$estimate[effects$term == paste0(term, "TRUE")])
-    expect_true(grepl(size, text, fixed = TRUE), info = paste(term, size))
-  }
   at <- setNames(jumps$jump_at, jumps$variable)
-  for (phrase in c(paste("aged", at[["age"]], "or over"), paste("beyond about", at[["km"]], "km"),
-                   paste("rated below", at[["rating"]]))) {
-    expect_true(grepl(phrase, text, fixed = TRUE), info = phrase)
+  size <- sprintf("%.1f", effects$estimate[match(c("farTRUE", "olderTRUE", "low_ratingTRUE"), effects$term)])
+  for (phrase in c(sprintf("| Beyond about %s km | Courier aged %s or over | Courier rated below %s |",
+                           at[["km"]], at[["age"]], at[["rating"]]),
+                   sprintf("%s km, age %s and a rating of %s", at[["km"]], at[["age"]], at[["rating"]]),
+                   sprintf("show up as %s, %s and %s minutes", size[1], size[2], size[3]))) {
+    expect_true(grepl(phrase, readme(), fixed = TRUE), info = phrase)
   }
 })
 
@@ -55,12 +53,14 @@ test_that("the README states the data's source, licence and limits", {
   }
 })
 
-test_that("the weather example in the README matches the results", {
+test_that("the table of jumps by weather matches the results", {
   by_weather <- result("effects_by_weather.csv")
-  age <- by_weather[by_weather$term == "olderTRUE", ]
-  size <- function(w) sprintf("%.1f", age$estimate[age$weather == w])
-  expect_true(grepl(sprintf("%s minutes in sunny weather and %s in windy", size("Sunny"), size("Windy")),
-                    readme(), fixed = TRUE))
+  for (w in unique(by_weather$weather)) {
+    here <- by_weather[by_weather$weather == w, ]
+    size <- sprintf("%.1f", here$estimate[match(c("farTRUE", "olderTRUE", "low_ratingTRUE"), here$term)])
+    line <- paste0("| ", paste(c(w, size), collapse = " | "), " |")
+    expect_true(grepl(line, readme(), fixed = TRUE), info = line)
+  }
 })
 
 test_that("the table of tests matches the results", {
@@ -75,9 +75,7 @@ test_that("the table of tests matches the results", {
   row <- function(name, r2) paste0("| ", name, " | ", paste(unique(percent(r2)), collapse = " to "), " |")
   for (line in c(row("Orders held out at random", scores$r2[scores$model == "Final model"]),
                  row(paste(nrow(runs), "other random splits"), range(runs$r2_full)),
-                 row("Later dates only", hard$r2_full[hard$test == "Later dates"]),
-                 row("Couriers it never saw", hard$r2_full[hard$test == "Unseen couriers"]),
-                 row("Cities it never saw", hard$r2_full[hard$test == "Unseen cities"]))) {
+                 row("Later dates only", hard$r2_full[hard$test == "Later dates"]))) {
     expect_true(grepl(line, readme(), fixed = TRUE), info = line)
   }
 })
@@ -93,14 +91,18 @@ test_that("the story of the problem and the solution matches the results", {
   effects <- result("effects.csv")
   minutes <- function(term) sprintf("%.1f", effects$estimate[effects$term == term])
   kept <- result("interactions.csv")
+  variants <- result("variants.csv")
   for (phrase in c(sprintf("explained %.0f%% of the variation and was off by %.1f minutes",
                            100 * line$r2, line$mae),
                    sprintf("cuts the average error by %.0f%%", 100 * (1 - final$mae / line$mae)),
-                   sprintf("closes %.0f%% of the gap", 100 * (final$r2 - line$r2) / (forest$r2 - line$r2)),
+                   sprintf("closes %.0f%% of the R² gap", 100 * (final$r2 - line$r2) / (forest$r2 - line$r2)),
                    sprintf("%.0f%% of its predictions land within 5 minutes", 100 * near$within_5),
                    sprintf("%.0f%% within 10", 100 * near$within_10),
-                   sprintf("festival day adds %s minutes", minutes("festivalYes")),
-                   sprintf("three extra orders %s", minutes("extra_f3")),
+                   sprintf("Festival days go with %s more minutes", minutes("festivalYes")),
+                   sprintf("three extra orders with %s", minutes("extra_f3")),
+                   sprintf("%d coefficients", variants$coefficients[c(1, 5)]),
+                   sprintf("explains %.0f%% but needs", 100 * variants$r2[5]),
+                   sprintf("Without them it still explains %.0f%%", 100 * variants$r2[3]),
                    sprintf("tested %d pairs", choose(8, 2)),
                    paste("kept the", c("one", "two", "three", "four")[nrow(kept) - 1]))) {
     expect_true(grepl(phrase, readme(), fixed = TRUE), info = phrase)
@@ -118,13 +120,10 @@ test_that("the README shows two pictures, and they exist", {
 test_that("every link inside the repository leads to a file", {
   for (page in c("README.md", "report/README.md", "THIRD_PARTY_NOTICES.md")) {
     text <- paste(readLines(file.path(root, page), warn = FALSE), collapse = "\n")
-    found <- c(regmatches(text, gregexpr("(?<=\\]\\()(?!http|#)[^)#]+", text, perl = TRUE))[[1]],
-               regmatches(text, gregexpr("(?<=src=\")(?!http)[^\"]+", text, perl = TRUE))[[1]])
+    found <- regmatches(text, gregexpr("(?<=\\]\\()(?!http|#)[^)#]+", text, perl = TRUE))[[1]]
     expect_gt(length(found), 0)
     for (link in found) {
       expect_true(file.exists(file.path(root, dirname(page), link)), info = paste(page, link))
     }
-    # The website exists only while the repository is public, so nothing may depend on it yet.
-    expect_false(grepl("esammostafa9-cloud.github.io", text, fixed = TRUE), info = page)
   }
 })

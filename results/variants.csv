@@ -1,0 +1,6 @@
+"model","coefficients","r2","rmse","mae"
+"Final model",57,0.764853,4.52792,3.62035
+"Final model without pickup delay",56,0.764852,4.52792,3.62035
+"Final model without pickup delay and extra orders",53,0.750437,4.66464,3.72672
+"Every pair of the main variables",145,0.783355,4.34613,3.48617
+"Every group of three",234,0.820436,3.95674,3.18673

@@ -8,7 +8,7 @@ What goes with a slow food delivery, and by how many minutes? I used
 45,593 orders from Kaggle to build a regression model that answers both.
 
 The final model explains 76% of the variation in delivery time on orders
-it never saw, and is off by 3.6 minutes on average. Its main finding is
+it never saw, and is off by 3.6 minutes on average. The main finding is
 that delivery time doesn’t climb smoothly with distance, courier age or
 rating. It jumps.
 
@@ -69,6 +69,12 @@ The errors spread more for some orders than for others (Breusch-Pagan
 statistic 867.7, p \< 0.001). The intervals use HC3 standard errors,
 which stay valid when that happens \[1, 2\].
 
+They treat every order as separate, but orders from the same day may
+share something the data doesn’t record. Allowing for that makes the
+interval for cloudy weather 3.7 times as wide and the one for a low
+rating 1.5 times. Every effect in the chart that was clearly above or
+below zero still is.
+
 Then I looked for pairs of variables that work together, adding one at a
 time and stopping when the best remaining pair cut cross-validated error
 by less than 1%. Four stayed, and all four involve weather:
@@ -103,9 +109,24 @@ on all the training orders and scored on the held-out ones:
 | Final model         | 0.765 | 4.53 | 3.62 |
 | Random forest       | 0.833 | 3.81 | 3.09 |
 
-The random forest \[3\] is there to show how much is left. It beats the
-final model, so some structure is still missing. I stopped here because
-a table of effects is easier to question than a forest.
+The random forest \[3\] is there to show how much is left. A regression
+can reach most of it, if it is allowed to grow:
+
+| Regression                       | Coefficients |    R² |  MAE |
+|:---------------------------------|-------------:|------:|-----:|
+| Final model                      |           57 | 0.765 | 3.62 |
+| Every pair of the main variables |          145 | 0.783 | 3.49 |
+| Every group of three             |          234 | 0.820 | 3.19 |
+
+I stopped at 57 coefficients. Nobody can check 234 by eye, and being
+able to question each effect was the point. The coefficients of the
+final model are in
+[`results/final_model.csv`](../results/final_model.csv).
+
+Two of the inputs may not be known at the moment a customer orders: the
+delay before pickup and the number of other orders the courier carries.
+Leaving out the pickup delay changes nothing (R² 0.765). Leaving out
+both gives an R² of 0.750 and an average error of 3.73 minutes.
 
 ## Is it a lucky split?
 
@@ -138,7 +159,10 @@ more times and held out orders the model could know less about:
 | Unseen cities   |  7,555 |       0.595 |          0.777 |            3.60 |
 
 The final model does as well as before, and the jumps are in the same
-places.
+places. The last two rows prove less than they seem to, though. In this
+file the courier explains none of the variation in delivery time (see
+below), so holding out couriers or cities is close to another random
+split.
 
 ## What each variable does
 
@@ -165,8 +189,8 @@ kind of weather except sunny, where a jam makes no clear difference.
 Traffic needed a closer look. In this file the time on the clock decides
 the traffic level completely, so traffic could be standing in for time
 of day. In four hours the level switches part-way through. Orders placed
-shortly before and after the switch are otherwise alike, so comparing
-them is a fairer test:
+shortly before and after the switch have the time of day in common, so
+comparing them, adjusted for the other variables, is a fairer test:
 
 | Hour  | Comparison     | Extra minutes | 95% interval |
 |:------|:---------------|--------------:|-------------:|
@@ -194,6 +218,7 @@ records of real deliveries.
 | Number of different pickup delays | 3 | dozens |
 | Clock times that ever have two different traffic levels | None | most of the 176 |
 | Share of orders rated below 3.5 that had sunny weather | All of them | about 1 in 6 |
+| Share of the variation in delivery time explained by which courier it was | None | clearly above 0 |
 
 The positions are measured after correcting a few hundred restaurant
 coordinates with a flipped sign.
@@ -208,7 +233,8 @@ tell us who did it or how, and the Kaggle page doesn’t say.
   about real couriers, and nothing here should guide decisions about
   people.
 - These are associations. The data can’t show that any of them causes a
-  slow delivery.
+  slow delivery. A low rating could even be the result of slow
+  deliveries.
 - I noticed the jumps while exploring the full data, before settling on
   this design. The test scores compare the models fairly with each
   other, but they aren’t a fresh trial. The same goes for the intervals:

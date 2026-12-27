@@ -2,7 +2,7 @@
 
 # Food Delivery Time
 
-**A regression model that explains 76% of the variation in food delivery times, and shows what adds the minutes.**
+**A regression model that explains 76% of the variation in food delivery times, and shows what goes with the slow ones.**
 
 [![tests](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/tests.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/tests.yml)
 [![security](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/food-delivery-time/actions/workflows/security.yml)
@@ -18,11 +18,13 @@
 A food delivery app shows every customer an arrival time. Promise too little and the customer waits. Promise too much and they order somewhere else. To get it right, the team behind the app needs two answers:
 
 1. **How long will this order take?**
-2. **What is making it slow?**
+2. **What goes with a slow delivery?**
 
-The second answer rules out a model that nobody can read. So the usual first choice is a linear regression, where every effect is a number you can look up.
+The second question needs a model people can read, so I started with a linear regression, where every effect is a number you can look up.
 
-This project works through that scenario with a public dataset of 45,593 orders. A plain linear regression fell short: it explained 60% of the variation and was off by 4.7 minutes on average. The chart shows one reason. The model assumes each year of courier age adds the same small delay, but the real averages stay flat, jump at 30, and stay flat again.
+This project works through that scenario with a public dataset of 45,593 orders. The regression uses the distance, traffic, weather, city type, time of day and festivals, the courier's age and rating, the vehicle and its condition, how many other orders the courier carries, and the delay before pickup.
+
+It fell short. It explained 60% of the variation and was off by 4.7 minutes on average. The chart shows one reason: the model assumes that each year of courier age adds the same small delay, but the real averages stay flat, jump at 30, and stay flat again.
 
 <div align="center">
 
@@ -30,68 +32,81 @@ This project works through that scenario with a public dataset of 45,593 orders.
 
 </div>
 
-Distance and courier rating behave the same way. A straight line can't follow a jump, so it gives a wrong time and a wrong explanation.
+> **About the data:** it looks computer-generated, as [Limits](#limits) explains. Read this project as a tested method, not as facts about real couriers.
 
 <h2 align="center">The solution</h2>
 
-I kept the regression, so it stays readable, and changed what it is allowed to see.
+I kept the regression and gave it the two things it was missing.
 
-| What went wrong | How this project solves it |
-|---|---|
-| Straight lines miss sudden jumps | A search finds the one value where delivery time jumps, for distance, age and rating |
-| The same cause costs more in some weather | I tested 28 pairs of variables and kept the four that clearly cut the error. All four involve the weather |
-| Finding a pattern and measuring it on the same orders makes it look too certain | The search runs on one half of the training orders. The other half, which it never saw, measures the effects |
-| Some orders are harder to predict than others | The 95% intervals use robust (HC3) standard errors, which allow for that |
-| One lucky split can flatter a model | Everything is repeated on 50 other random splits, then on dates, couriers and cities the model never saw |
-| A public dataset may not be what it claims | An audit checks whether the file behaves like real deliveries. [It doesn't](#limits) |
+1. **Jumps.** For distance, courier age and rating, a search finds the one value where delivery time changes most: 9.5 km, age 30 and a rating of 4.5.
+2. **Weather.** The size of an effect depends on the weather. I tested 28 pairs of variables and kept the four that clearly cut the error. All four involve the weather.
+
+Then I made sure the improvement was real:
+
+- **The search and the measuring use different orders.** One half of the training orders finds the jumps. The other half measures them, which keeps the 95% intervals honest.
+- **The search and the scoring are repeated.** I ran them again on 50 other random splits and on later dates.
+- **The data is checked too.** An audit tests whether the file behaves like real deliveries.
 
 <h2 align="center">Results</h2>
 
-The model was trained on 32,282 orders and scored on 8,071 held-out orders. Its predictions are off by 3.6 minutes on average. 73% of its predictions land within 5 minutes of the real time, and 97% within 10.
+I trained the model on 32,282 orders and tested it on 8,071 held-out orders that it never saw. It is off by 3.6 minutes on average. 73% of its predictions land within 5 minutes of the real time, and 97% within 10.
 
 <div align="center">
 
-| Model | R² | RMSE (min) | MAE (min) |
+| Model | Variation explained (R²) | Average error (min) |
+|---|---|---|
+| **Final model** | 0.765 | 3.62 |
+| Linear baseline | 0.597 | 4.74 |
+| Random forest | 0.833 | 3.09 |
+
+</div>
+
+The final model cuts the average error by 24% compared with the plain regression, the baseline. The random forest is more accurate but much harder to read. The final model closes 71% of the R² gap between the two.
+
+It could go further, at a price. A regression with every group of three main variables explains 82% but needs 234 coefficients. The final model has 57 coefficients, all listed in [`results/final_model.csv`](results/final_model.csv).
+
+Two of the inputs, the pickup delay and the other orders carried, may not be known yet when the customer orders. Without them it still explains 75%.
+
+### What goes with a slow delivery
+
+The jump at each point, in extra minutes, measured separately for each kind of weather:
+
+<div align="center">
+
+| Weather | Beyond about 9.5 km | Courier aged 30 or over | Courier rated below 4.5 |
 |---|---|---|---|
-| **Final model** | 0.765 | 4.53 | 3.62 |
-| Linear baseline | 0.597 | 5.93 | 4.74 |
-| Random forest | 0.833 | 3.81 | 3.09 |
+| Sunny | 2.4 | 2.7 | 13.2 |
+| Cloudy | 12.2 | 4.3 | 3.9 |
+| Fog | 11.7 | 4.5 | 3.8 |
+| Sandstorms | 1.4 | 7.3 | 3.8 |
+| Stormy | 1.3 | 7.1 | 4.0 |
+| Windy | 1.4 | 7.9 | 4.0 |
 
 </div>
 
-The final model cuts the average error by 24% compared with the plain regression. The random forest shows how far a model that is hard to read gets with the same variables. The final model closes 71% of the gap between the two, and you can still look up every effect.
+Distance matters most in cloudy and foggy weather. A low rating matters most when it's sunny.
 
-### What adds the minutes
-
-Distance, courier age and rating each make almost no difference until a certain point, and then add several minutes at once:
-
-| Orders | Average extra time |
-|---|---|
-| Courier rated below 4.5 | 6.2 minutes |
-| Courier aged 30 or over | 4.9 minutes |
-| Distance beyond about 9.5 km | 4.7 minutes |
-
-Other causes matter too. A festival day adds 7.9 minutes and carrying three extra orders 9.5. The type of vehicle makes no clear difference.
+The next chart compares these with everything else. It comes from a simpler version of the model that averages over the weather, so the three jumps show up as 4.7, 4.9 and 6.2 minutes. Festival days go with 7.9 more minutes, and three extra orders with 9.5. The type of vehicle makes no clear difference.
 
 <div align="center">
 
-![Extra minutes for each cause, with 95 percent intervals. Three extra orders, a festival day, two extra orders and heavy traffic add the most. Scooters and electric scooters are close to zero compared with motorcycles. Vehicles in better condition are about four minutes faster.](figures/effects.png)
+![Extra minutes for each factor, with 95 percent intervals. Three extra orders, a festival day, two extra orders and heavy traffic go with the longest delays. Scooters and electric scooters are close to zero compared with motorcycles. Vehicles in better condition are about four minutes faster.](figures/effects.png)
 
 </div>
-
-**Weather changes the size of each jump.** The one at age 30 is 2.7 minutes in sunny weather and 7.9 in windy weather. The final model gives each kind of weather its own effects.
 
 ### Does it hold up?
 
-I repeated the whole search on other splits of the data. Every repeat found the same three jumps.
+Every repeat found the same three jumps, and the score barely moved.
+
+<div align="center">
 
 | Tested on | Variation explained |
 |---|---|
 | Orders held out at random | 76% |
 | 50 other random splits | 76% to 78% |
 | Later dates only | 77% |
-| Couriers it never saw | 78% |
-| Cities it never saw | 78% |
+
+</div>
 
 The [full report](report/README.md) has every table, interval and check behind these numbers.
 
@@ -106,7 +121,7 @@ docker build -t food-delivery-time .
 docker run --rm -v "${PWD}:/work" food-delivery-time
 ```
 
-The last command rebuilds every table, both charts and the report in under a minute on my laptop. On Windows, use PowerShell. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
+The last command rebuilds every table, both charts and the report in under a minute on my laptop. On Windows, use PowerShell. On Linux, if you get "Permission denied", add `--user "$(id -u):$(id -g)" -e HOME=/tmp` after `--rm`. On an Apple Silicon Mac it should run through emulation, more slowly; I haven't tested that.
 
 Two more commands. The tests use made-up orders, so they need no data. The repeats take a minute or two:
 
@@ -119,6 +134,8 @@ docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
 
 `run.R` does the whole analysis in order: clean the 45,593 raw orders into 40,353 usable ones, fit the baseline, find the jumps, build the final model, score everything on the same held-out orders, and write the report.
 
+<div align="center">
+
 | Path | What it holds |
 |---|---|
 | `run.R` | The whole analysis, in order |
@@ -128,15 +145,21 @@ docker run --rm -v "${PWD}:/work" food-delivery-time Rscript stability.R
 | `report/` | The [full report](report/README.md) and its source |
 | `tests/` | Tests and lint |
 
-- **Same result everywhere.** Docker fixes the R version and the package versions, and every random step has a fixed seed.
+</div>
+
+- **Reproducible.** Docker fixes the R version and the package versions, and every random step has a fixed seed.
 - **Checked on every change.** Each pull request runs the tests, the lint and three security scans.
-- **No stale numbers.** The report reads its numbers from `results/`, and the tests compare the numbers on this page with the same files.
+- **Numbers that stay true.** The report reads its numbers from `results/`, and the tests compare the main numbers on this page with the same files.
 
 <h2 align="center">Limits</h2>
 
-**The dataset shows strong signs of being synthetic.** Once flipped signs are corrected, all 45,593 customers are exactly as many degrees north of their restaurant as east of it. Orders in the same city at the same minute share the same weather no more often than chance. So the jumps may describe how the file was made. The method carries over to real orders, but these numbers don't. Don't use them to make decisions about real couriers.
+**The dataset shows strong signs of being synthetic.** Once flipped signs are corrected, all 45,593 customers are exactly as many degrees north of their restaurant as east of it. Orders in the same city at the same minute share the same weather no more often than chance. Knowing which courier made the delivery explains none of the time it took. So the jumps may describe how the file was made. The method can be used on real orders, but these numbers can't. Don't use them to make decisions about real couriers.
 
-**These are associations, not causes.** I also noticed the jumps while exploring the full data, so the test scores compare the models fairly with each other but aren't a completely fresh trial.
+**These are associations, not causes.** A low rating could be the result of slow deliveries, for example.
+
+**The test isn't completely fresh.** I noticed the jumps while exploring the full data, so the scores compare the models fairly with each other but may flatter all of them a little.
+
+**Some orders are left out.** Orders without a valid location or time are dropped. That removes every bicycle and every vehicle in condition 3, so the results say nothing about them.
 
 <h2 align="center">Data and licence</h2>
 

@@ -52,3 +52,13 @@ test_that("orders just after midnight count as late night, not morning", {
   expect_equal(as.character(clean_orders(raw)$time_of_day[1:5]),
                c("Late Night", "Late Night", "Morning", "Morning", "Lunch"))
 })
+
+test_that("gaps are filled with the median or the most common value", {
+  raw <- fake_orders(300)
+  raw$Delivery_person_Age <- rep(c("20", "22", "39"), 100)
+  raw$Type_of_vehicle <- rep(c("scooter", "scooter", "motorcycle"), 100)
+  raw$Delivery_person_Age[3] <- raw$Type_of_vehicle[3] <- NA
+  got <- clean_orders(raw)["3", ]
+  expect_equal(got$age, 22)
+  expect_equal(as.character(got$vehicle), "scooter")
+})
